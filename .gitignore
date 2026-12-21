@@ -17,6 +17,7 @@ Thumbs.db
 # Environment & Secrets
 .env
 *.env
+.env.*
 agent.properties
 
 # Runtime Storage
