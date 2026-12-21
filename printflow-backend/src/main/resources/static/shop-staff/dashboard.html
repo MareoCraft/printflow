@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/img/icon-192.png">
+  <title>Staff Portal — PrintFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/assets/css/printflow.css" rel="stylesheet">
+</head>
+<body>
+  <div class="pf-app-shell">
+    <div class="pf-sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+    <aside class="pf-sidebar" id="sidebar">
+      <div class="pf-sidebar-header d-flex align-items-center justify-content-between">
+        <a href="/" class="text-white text-decoration-none d-flex align-items-center gap-2 fw-bold">
+          <span class="pf-brand-mark"><i class="bi bi-printer-fill"></i></span>
+          <div><div class="lh-1">PrintFlow</div><small class="text-secondary fw-normal">Staff Portal</small></div>
+        </a>
+        <button class="btn btn-sm btn-link text-secondary d-lg-none" onclick="toggleSidebar(false)"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <nav class="pf-sidebar-nav">
+        <div class="pf-sidebar-section">Counter Operations</div>
+        <button class="pf-nav-link active" data-tab="tabJobs"><i class="bi bi-inbox-fill"></i><span>Print Requests</span></button>
+        <button class="pf-nav-link" data-tab="tabPrinters"><i class="bi bi-printer"></i><span>Printer Monitor</span></button>
+      </nav>
+      <div class="pf-sidebar-footer">
+        <button type="button" class="btn pf-install-btn btn-sm w-100 mb-2 d-none" data-pwa-install onclick="installPrintFlowApp()"><i class="bi bi-download me-1"></i> Install App</button>
+        <div class="small fw-semibold text-white mb-2 px-1" id="staffLabel">Staff</div>
+        <button class="btn btn-outline-light btn-sm w-100" onclick="PrintFlowApi.logout()"><i class="bi bi-box-arrow-right me-1"></i> Logout</button>
+      </div>
+    </aside>
+
+    <div class="pf-main">
+      <header class="pf-topbar d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" onclick="toggleSidebar(true)"><i class="bi bi-list fs-5"></i></button>
+          <h5 class="fw-bold mb-0" id="pageTitle">Print Requests</h5>
+        </div>
+        <button class="btn btn-light border btn-sm" onclick="loadData()"><i class="bi bi-arrow-clockwise"></i></button>
+      </header>
+      <main class="pf-content">
+        <section class="pf-tab-pane" id="tabJobs">
+          <div class="pf-card p-3 p-md-4">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Job</th><th>Pages</th><th>Amount</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="jobsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <section class="pf-tab-pane d-none" id="tabPrinters">
+          <div class="pf-card p-3 p-md-4">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Printer</th><th>Type</th><th>Color</th><th>Duplex</th><th>Status</th></tr></thead>
+                <tbody id="printersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/pwa.js"></script>
+  <script>
+    const user = PrintFlowApi.getUser();
+    if (!user || !PrintFlowApi.getToken()) window.location.href = "/public/login.html";
+    document.getElementById("staffLabel").textContent = user.fullName;
+    function toggleSidebar(s) {
+      document.getElementById("sidebar").classList.toggle("show", s);
+      document.getElementById("sidebarBackdrop").classList.toggle("show", s);
+    }
+    document.querySelectorAll(".pf-nav-link[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pf-nav-link[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.getAttribute("data-tab");
+        document.querySelectorAll(".pf-tab-pane").forEach(p => p.classList.toggle("d-none", p.id !== t));
+        document.getElementById("pageTitle").textContent = btn.querySelector("span").textContent;
+        toggleSidebar(false);
+      });
+    });
+    async function loadData() {
+      const [jobs, printers] = await Promise.all([
+        PrintFlowApi.request("/api/v1/shops/me/jobs"),
+        PrintFlowApi.request("/api/v1/shops/me/printers")
+      ]);
+      document.getElementById("jobsBody").innerHTML = jobs.length ? jobs.map(j => `
+        <tr><td class="fw-semibold">${PrintFlowApi.esc(j.jobCode)}</td><td>${j.totalPages}</td><td>${Number(j.finalAmount||0).toFixed(2)}</td>
+        <td>${PrintFlowApi.statusBadge(j.paymentStatus)}</td><td>${PrintFlowApi.statusBadge(j.status)}</td>
+        <td class="d-flex flex-wrap gap-1">
+          ${j.status === "AWAITING_PAYMENT" ? `<button class="btn btn-sm btn-success" onclick="collect(${j.id})">Collect Cash</button>` : ""}
+          ${j.status === "PENDING_APPROVAL" ? `<button class="btn btn-sm btn-primary" onclick="act(${j.id},'approve')">Approve</button><button class="btn btn-sm btn-outline-danger" onclick="act(${j.id},'reject')">Reject</button>` : ""}
+        </td></tr>`).join("") : '<tr><td colspan="6" class="text-muted text-center py-4">No print requests.</td></tr>';
+      document.getElementById("printersBody").innerHTML = printers.length ? printers.map(p => `<tr><td class="fw-semibold">${PrintFlowApi.esc(p.name)}</td><td>${p.connectionType}</td><td>${p.supportsColor?"Yes":"No"}</td><td>${p.supportsDuplex?"Yes":"No"}</td><td>${PrintFlowApi.statusBadge(p.status)}</td></tr>`).join("") : '<tr><td colspan="5" class="text-muted text-center py-4">No printers synced yet.</td></tr>';
+    }
+    async function act(id, action) {
+      await PrintFlowApi.request(`/api/v1/shops/me/jobs/${id}/${action}`, { method: "POST", body: "{}" });
+      PrintFlowApi.toast(`Job ${action}d`); loadData();
+    }
+    async function collect(id) {
+      await PrintFlowApi.request(`/api/v1/shops/me/jobs/${id}/payments/collect`, { method: "POST", body: JSON.stringify({ method: "CASH", idempotencyKey: `STF-${id}-${Date.now()}` }) });
+      PrintFlowApi.toast("Cash collected"); loadData();
+    }
+    loadData(); setInterval(loadData, 15000);
+  </script>
+</body>
+</html>

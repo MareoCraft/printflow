@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+  <title>PrintFlow — Smart Automated Printing Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/assets/css/printflow.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark pf-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+        <span class="pf-brand-mark"><i class="bi bi-printer-fill"></i></span>
+        <span>PrintFlow</span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto ms-lg-4 gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#workflow">How It Works</a></li>
+        </ul>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0">
+          <button type="button" class="btn pf-install-btn btn-sm d-none" data-pwa-install onclick="installPrintFlowApp()">
+            <i class="bi bi-download me-1"></i> Install App
+          </button>
+          <a href="/public/login.html" class="btn btn-outline-light btn-sm px-3">Sign In</a>
+          <a href="/public/register.html" class="btn btn-primary btn-sm px-3">Register Shop</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="pf-hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <span class="badge rounded-pill bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2 mb-3">
+            <i class="bi bi-stars me-1"></i> Multi-Tenant Smart Printing SaaS
+          </span>
+          <h1 class="display-4 fw-bold mb-3 lh-sm">Automate Your Print Shop With QR Uploads & Smart Routing</h1>
+          <p class="lead opacity-75 mb-4">
+            Register your shop in seconds, display a unique customer QR code, connect USB & network printers via our Windows Print Agent, set custom pricing & optional payments, and run hands-free automatic printing.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="/public/register.html" class="btn btn-light btn-lg fw-semibold text-primary px-4">
+              <i class="bi bi-shop me-2"></i>Register Your Shop
+            </a>
+            <a href="/public/login.html" class="btn btn-outline-light btn-lg px-4">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Dashboard Login
+            </a>
+            <button type="button" class="btn btn-outline-light btn-lg px-4 d-none" data-pwa-install onclick="installPrintFlowApp()">
+              <i class="bi bi-phone me-2"></i>Install App
+            </button>
+          </div>
+          <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small opacity-75">
+            <span><i class="bi bi-shield-check me-1"></i> Strict Tenant Isolation</span>
+            <span><i class="bi bi-qr-code-scan me-1"></i> Instant Shop QR</span>
+            <span><i class="bi bi-printer me-1"></i> USB / Wi-Fi / IPP</span>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="pf-hero-glass p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="fw-semibold"><i class="bi bi-activity me-2"></i>Live Shop Overview</span>
+              <span class="badge bg-success rounded-pill">Ready</span>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <div class="bg-white bg-opacity-10 rounded-3 p-3">
+                  <div class="small opacity-75">Printers</div>
+                  <div class="fs-4 fw-bold">USB & LAN</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="bg-white bg-opacity-10 rounded-3 p-3">
+                  <div class="small opacity-75">Modes</div>
+                  <div class="fs-4 fw-bold">Auto / Manual</div>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
+              <div class="d-flex justify-content-between mb-2"><span><i class="bi bi-check-circle-fill text-info me-2"></i>PDF / JPG / PNG Validation</span><span>Magic bytes</span></div>
+              <div class="d-flex justify-content-between mb-2"><span><i class="bi bi-check-circle-fill text-info me-2"></i>Shop-Specific Pricing</span><span>Dynamic</span></div>
+              <div class="d-flex justify-content-between"><span><i class="bi bi-check-circle-fill text-info me-2"></i>Cash, UPI QR & Online</span><span>Optional</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="py-5">
+    <div class="container py-2">
+      <div class="text-center mb-5">
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">Platform Capabilities</span>
+        <h2 class="fw-bold">Everything Independent Print Shops Need</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="pf-card pf-card-hover p-4 h-100">
+            <div class="pf-kpi-icon bg-primary-subtle text-primary mb-3"><i class="bi bi-lightning-charge-fill"></i></div>
+            <h5 class="fw-bold">Instant Onboarding</h5>
+            <p class="text-muted mb-0">Automatic shop activation with unique shop code, QR identity, single-location setup, default roles, and starter pricing rules.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="pf-card pf-card-hover p-4 h-100">
+            <div class="pf-kpi-icon bg-success-subtle text-success mb-3"><i class="bi bi-printer-fill"></i></div>
+            <h5 class="fw-bold">Real Print Agent</h5>
+            <p class="text-muted mb-0">Standalone Java agent discovers Windows USB & network printers, inspects driver capabilities, and prevents duplicate printing.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="pf-card pf-card-hover p-4 h-100">
+            <div class="pf-kpi-icon bg-warning-subtle text-warning mb-3"><i class="bi bi-sliders"></i></div>
+            <h5 class="fw-bold">Complete Print Controls</h5>
+            <p class="text-muted mb-0">Color, B&W, duplex, A3/A4/A5/Letter/Legal, custom page ranges, N-up sheets (1–16), quality, and collation controlled per shop.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="pf-card pf-card-hover p-4 h-100">
+            <div class="pf-kpi-icon bg-info-subtle text-info mb-3"><i class="bi bi-wallet2"></i></div>
+            <h5 class="fw-bold">Flexible Payments</h5>
+            <p class="text-muted mb-0">Configure Disabled, Cash, Shop UPI QR, Online Gateway, or Cash + Online independently for every shop with AES-256 secret encryption.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="pf-card pf-card-hover p-4 h-100">
+            <div class="pf-kpi-icon bg-danger-subtle text-danger mb-3"><i class="bi bi-shield-lock-fill"></i></div>
+            <h5 class="fw-bold">Strict Multi-Tenant Security</h5>
+            <p class="text-muted mb-0">Every document, job, payment, printer, and audit log is isolated by verified JWT tenant context and RBAC permissions.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="pf-card pf-card-hover p-4 h-100">
+            <div class="pf-kpi-icon bg-secondary-subtle text-secondary mb-3"><i class="bi bi-phone-fill"></i></div>
+            <h5 class="fw-bold">Installable PWA</h5>
+            <p class="text-muted mb-0">Install PrintFlow directly on desktop, tablet, or mobile for fast counter operations and a seamless customer experience.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold">How PrintFlow Works</h2>
+      </div>
+      <div class="row g-4 text-center">
+        <div class="col-md-3">
+          <span class="pf-step-pill bg-primary text-white mb-3">1</span>
+          <h6 class="fw-bold">Register Shop</h6>
+          <p class="text-muted small mb-0">Create your shop and receive your unique counter QR code instantly.</p>
+        </div>
+        <div class="col-md-3">
+          <span class="pf-step-pill bg-primary text-white mb-3">2</span>
+          <h6 class="fw-bold">Connect Print Agent</h6>
+          <p class="text-muted small mb-0">Run the Java agent on your shop PC to sync real USB & network printers.</p>
+        </div>
+        <div class="col-md-3">
+          <span class="pf-step-pill bg-primary text-white mb-3">3</span>
+          <h6 class="fw-bold">Customer Scans QR</h6>
+          <p class="text-muted small mb-0">Uploads PDF/images, picks options, views live price, and submits.</p>
+        </div>
+        <div class="col-md-3">
+          <span class="pf-step-pill bg-primary text-white mb-3">4</span>
+          <h6 class="fw-bold">Auto or Approved Print</h6>
+          <p class="text-muted small mb-0">Routes to the best compatible IDLE printer with safe retry tracking.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-4 bg-white text-center text-muted small">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span><strong>PrintFlow</strong> &copy; 2026 — Multi-Tenant Automated Printing SaaS</span>
+      <div class="d-flex gap-3">
+        <a href="/public/register.html" class="text-decoration-none">Register</a>
+        <a href="/public/login.html" class="text-decoration-none">Sign In</a>
+        <a href="/api/v1/health" class="text-decoration-none">System Status</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/pwa.js"></script>
+</body>
+</html>

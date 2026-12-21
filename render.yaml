@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: printflow-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PRINTFLOW_STORAGE_DIR
+        value: /app/storage/private
+      - key: PRINTFLOW_JWT_SECRET
+        generateValue: true
+      - key: PRINTFLOW_CRYPTO_KEY
+        generateValue: true
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: PRINTFLOW_SUPER_ADMIN_EMAIL
+        sync: false
+      - key: PRINTFLOW_SUPER_ADMIN_PASSWORD
+        sync: false
+      - key: PRINTFLOW_FRONTEND_BASE_URL
+        sync: false

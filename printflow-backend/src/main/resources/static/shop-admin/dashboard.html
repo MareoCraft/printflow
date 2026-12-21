@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/img/icon-192.png">
+  <title>Shop Admin — PrintFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/assets/css/printflow.css" rel="stylesheet">
+</head>
+<body>
+  <div class="pf-app-shell">
+    <div class="pf-sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- Stylish Responsive Sidebar -->
+    <aside class="pf-sidebar" id="sidebar">
+      <div class="pf-sidebar-header d-flex align-items-center justify-content-between">
+        <a href="/" class="text-white text-decoration-none d-flex align-items-center gap-2 fw-bold">
+          <span class="pf-brand-mark"><i class="bi bi-printer-fill"></i></span>
+          <div>
+            <div class="lh-1">PrintFlow</div>
+            <small class="text-secondary fw-normal" id="shopCodeBadge">Loading...</small>
+          </div>
+        </a>
+        <button class="btn btn-sm btn-link text-secondary d-lg-none" onclick="toggleSidebar(false)">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <nav class="pf-sidebar-nav">
+        <div class="pf-sidebar-section">Operations</div>
+        <button class="pf-nav-link active" data-tab="tabJobs"><i class="bi bi-inbox-fill"></i><span>Print Jobs</span></button>
+        <button class="pf-nav-link" data-tab="tabPrinters"><i class="bi bi-printer"></i><span>Printers & Agents</span></button>
+        <button class="pf-nav-link" data-tab="tabQr"><i class="bi bi-qr-code"></i><span>Customer QR</span></button>
+
+        <div class="pf-sidebar-section">Configuration</div>
+        <button class="pf-nav-link" data-tab="tabPricing"><i class="bi bi-tags"></i><span>Pricing Rules</span></button>
+        <button class="pf-nav-link" data-tab="tabPayment"><i class="bi bi-credit-card"></i><span>Payments</span></button>
+        <button class="pf-nav-link" data-tab="tabSettings"><i class="bi bi-sliders"></i><span>Settings</span></button>
+
+        <div class="pf-sidebar-section">Team & Security</div>
+        <button class="pf-nav-link" data-tab="tabStaff"><i class="bi bi-people"></i><span>Staff</span></button>
+        <button class="pf-nav-link" data-tab="tabAudit"><i class="bi bi-shield-check"></i><span>Audit Logs</span></button>
+      </nav>
+
+      <div class="pf-sidebar-footer">
+        <button type="button" class="btn pf-install-btn btn-sm w-100 mb-2 d-none" data-pwa-install onclick="installPrintFlowApp()">
+          <i class="bi bi-download me-1"></i> Install App
+        </button>
+        <div class="d-flex align-items-center gap-2 mb-2 px-1">
+          <div class="rounded-circle bg-primary bg-opacity-25 text-primary d-flex align-items-center justify-content-center fw-bold" style="width:34px;height:34px;" id="userAvatar">O</div>
+          <div class="min-w-0">
+            <div class="small fw-semibold text-white text-truncate" id="ownerLabel">Owner</div>
+            <div class="small text-secondary text-truncate" id="ownerRole">SHOP_OWNER</div>
+          </div>
+        </div>
+        <button class="btn btn-outline-light btn-sm w-100" onclick="PrintFlowApi.logout()">
+          <i class="bi bi-box-arrow-right me-1"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="pf-main">
+      <header class="pf-topbar d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" onclick="toggleSidebar(true)">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div>
+            <h5 class="fw-bold mb-0" id="pageTitle">Print Jobs</h5>
+            <small class="text-muted d-none d-sm-inline" id="shopNameSub">Shop Admin Control Center</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn pf-install-btn btn-sm d-none d-md-inline-flex align-items-center gap-1" data-pwa-install onclick="installPrintFlowApp()">
+            <i class="bi bi-download"></i> Install
+          </button>
+          <button class="btn btn-light border btn-sm" onclick="loadAll()" title="Refresh">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="pf-content">
+        <!-- KPI Strip -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3">
+            <div class="pf-kpi-card">
+              <div><div class="text-muted small mb-1">Total Jobs</div><div class="pf-kpi" id="kpiTotal">0</div></div>
+              <div class="pf-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-files"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="pf-kpi-card">
+              <div><div class="text-muted small mb-1">Pending Approval</div><div class="pf-kpi text-warning" id="kpiPending">0</div></div>
+              <div class="pf-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="pf-kpi-card">
+              <div><div class="text-muted small mb-1">Completed</div><div class="pf-kpi text-success" id="kpiCompleted">0</div></div>
+              <div class="pf-kpi-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="pf-kpi-card">
+              <div><div class="text-muted small mb-1">Total Revenue</div><div class="pf-kpi text-primary" id="kpiRevenue">0.00</div></div>
+              <div class="pf-kpi-icon bg-info-subtle text-info"><i class="bi bi-currency-rupee"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Panels -->
+        <section class="pf-tab-pane" id="tabJobs">
+          <div class="pf-card p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h6 class="fw-bold mb-0"><i class="bi bi-inbox me-2 text-primary"></i>Incoming & Historical Print Jobs</h6>
+              <button class="btn btn-sm btn-outline-primary" onclick="loadJobsAndSummary()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Job Code</th><th>Pages</th><th>Amount</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="jobsTableBody"><tr><td colspan="6" class="text-muted text-center py-4">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="pf-tab-pane d-none" id="tabPrinters">
+          <div class="row g-3">
+            <div class="col-xl-7">
+              <div class="pf-card p-3 p-md-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-printer me-2 text-primary"></i>Connected Printers</h6>
+                  <button class="btn btn-sm btn-outline-primary" onclick="loadPrinters()">Refresh</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Name</th><th>Type</th><th>Color</th><th>Duplex</th><th>Sizes</th><th>Status</th></tr></thead>
+                    <tbody id="printersTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-5">
+              <div class="pf-card p-3 p-md-4 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-pc-display me-2 text-primary"></i>Print Agents</h6>
+                <form id="agentForm" class="d-flex gap-2 mb-3">
+                  <input id="agentName" class="form-control form-control-sm" placeholder="PC name (e.g. Front Desk)" required>
+                  <button class="btn btn-sm btn-primary text-nowrap" type="submit"><i class="bi bi-plus-lg"></i> Add</button>
+                </form>
+                <div id="agentKeyAlert" class="alert alert-warning small d-none"></div>
+                <ul class="list-group list-group-flush" id="agentsList"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pf-tab-pane d-none" id="tabQr">
+          <div class="pf-card p-4 p-md-5 text-center">
+            <h5 class="fw-bold mb-2">Customer Upload QR Code</h5>
+            <p class="text-muted small mb-4">Print and display this QR code at your counter. Customers scan it to upload documents securely.</p>
+            <div class="pf-qr-box mb-3"><img id="qrImg" alt="Shop QR Code" width="260" height="260" class="img-fluid"></div>
+            <div class="mb-4"><a id="qrLink" href="#" target="_blank" class="small text-break"></a></div>
+            <button class="btn btn-outline-danger btn-sm px-3" onclick="regenerateQr()"><i class="bi bi-arrow-repeat me-1"></i>Regenerate QR Token</button>
+          </div>
+        </section>
+
+        <section class="pf-tab-pane d-none" id="tabPricing">
+          <div class="pf-card p-3 p-md-4 mb-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-tags me-2 text-primary"></i>Active Pricing Rules</h6>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Rule Name</th><th>Color</th><th>Paper</th><th>Duplex</th><th>Quality</th><th>Per Sheet</th><th>Extra</th><th></th></tr></thead>
+                <tbody id="pricingBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pf-card p-3 p-md-4">
+            <h6 class="fw-bold mb-3">Add Pricing Rule</h6>
+            <form id="priceForm" class="row g-2">
+              <div class="col-md-3"><input name="ruleName" class="form-control form-control-sm" placeholder="Rule Name" required></div>
+              <div class="col-6 col-md-2"><select name="colorMode" class="form-select form-select-sm"><option>BW</option><option>COLOR</option></select></div>
+              <div class="col-6 col-md-1"><select name="paperSize" class="form-select form-select-sm"><option>A4</option><option>A3</option><option>A5</option><option>LETTER</option><option>LEGAL</option></select></div>
+              <div class="col-6 col-md-2"><select name="duplexMode" class="form-select form-select-sm"><option>SINGLE_SIDED</option><option>DOUBLE_SIDED</option></select></div>
+              <div class="col-6 col-md-1"><select name="printQuality" class="form-select form-select-sm"><option>NORMAL</option><option>DRAFT</option><option>HIGH</option></select></div>
+              <div class="col-6 col-md-1"><input name="pricePerPage" type="number" step="0.01" class="form-control form-control-sm" placeholder="Price" required></div>
+              <div class="col-6 col-md-1"><input name="additionalCharge" type="number" step="0.01" value="0" class="form-control form-control-sm" placeholder="Extra"></div>
+              <div class="col-12 col-md-1"><button class="btn btn-sm btn-primary w-100" type="submit">Add</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="pf-tab-pane d-none" id="tabPayment">
+          <div class="pf-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-credit-card me-2 text-primary"></i>Payment Configuration</h6>
+            <form id="paymentForm" class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Payment Mode</label>
+                <select name="paymentMode" class="form-select form-select-sm">
+                  <option value="DISABLED">Disabled (Free / Manual)</option>
+                  <option value="CASH">Cash Only</option>
+                  <option value="UPI_QR">Shop UPI QR</option>
+                  <option value="ONLINE">Online Gateway</option>
+                  <option value="CASH_AND_ONLINE">Cash & Online</option>
+                </select>
+              </div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">UPI ID</label><input name="upiId" class="form-control form-control-sm" placeholder="shop@upi"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">UPI Display Name</label><input name="upiDisplayName" class="form-control form-control-sm"></div>
+              <div class="col-sm-4"><div class="form-check"><input type="checkbox" name="cashEnabled" class="form-check-input" id="chkCash"><label class="form-check-label small" for="chkCash">Enable Cash Collection</label></div></div>
+              <div class="col-sm-4"><div class="form-check"><input type="checkbox" name="upiQrEnabled" class="form-check-input" id="chkUpi"><label class="form-check-label small" for="chkUpi">Enable Shop UPI QR</label></div></div>
+              <div class="col-sm-4"><div class="form-check"><input type="checkbox" name="requirePaymentBeforePrint" class="form-check-input" id="chkReqPay"><label class="form-check-label small" for="chkReqPay">Require Payment Before Print</label></div></div>
+              <div class="col-12"><button class="btn btn-primary btn-sm px-4" type="submit">Save Payment Settings</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="pf-tab-pane d-none" id="tabSettings">
+          <div class="pf-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Queue, Automation & Security Settings</h6>
+            <form id="settingsForm" class="row g-3">
+              <div class="col-sm-4"><div class="form-check form-switch"><input type="checkbox" name="autoPrintEnabled" class="form-check-input" id="chkAuto"><label class="form-check-label small fw-semibold" for="chkAuto">Automatic Printing ON</label></div></div>
+              <div class="col-sm-4"><div class="form-check form-switch"><input type="checkbox" name="manualApprovalRequired" class="form-check-input" id="chkManual"><label class="form-check-label small fw-semibold" for="chkManual">Require Manual Approval</label></div></div>
+              <div class="col-sm-4"><div class="form-check form-switch"><input type="checkbox" name="queuePaused" class="form-check-input" id="chkPause"><label class="form-check-label small fw-semibold" for="chkPause">Pause Print Queue</label></div></div>
+              <div class="col-6 col-md-3"><label class="form-label small">Max Retries</label><input name="maxRetryAttempts" type="number" class="form-control form-control-sm"></div>
+              <div class="col-6 col-md-3"><label class="form-label small">File Retention (hrs)</label><input name="fileRetentionHours" type="number" class="form-control form-control-sm"></div>
+              <div class="col-6 col-md-3"><label class="form-label small">Session TTL (mins)</label><input name="customerSessionTtlMinutes" type="number" class="form-control form-control-sm"></div>
+              <div class="col-6 col-md-3"><label class="form-label small">Max Upload (MB)</label><input name="maxUploadMb" type="number" class="form-control form-control-sm"></div>
+              <div class="col-md-6"><label class="form-label small">Allowed Formats (CSV)</label><input name="allowedFormats" class="form-control form-control-sm"></div>
+              <div class="col-md-6"><label class="form-label small">Brand Tagline</label><input name="brandTagline" class="form-control form-control-sm"></div>
+              <div class="col-12"><button class="btn btn-primary btn-sm px-4" type="submit">Save Settings</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="pf-tab-pane d-none" id="tabStaff">
+          <div class="pf-card p-3 p-md-4 mb-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-people me-2 text-primary"></i>Shop Users & Staff</h6>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+                <tbody id="staffBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pf-card p-3 p-md-4">
+            <h6 class="fw-bold mb-3">Add Staff Member</h6>
+            <form id="staffForm" class="row g-2">
+              <div class="col-md-3"><input name="fullName" class="form-control form-control-sm" placeholder="Full Name" required></div>
+              <div class="col-md-3"><input name="email" type="email" class="form-control form-control-sm" placeholder="Email" required></div>
+              <div class="col-md-2"><input name="mobile" class="form-control form-control-sm" placeholder="Mobile"></div>
+              <div class="col-md-2"><input name="password" type="password" class="form-control form-control-sm" placeholder="Password (8+)" minlength="8" required></div>
+              <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">Add Staff</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="pf-tab-pane d-none" id="tabAudit">
+          <div class="pf-card p-3 p-md-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-shield-check me-2 text-primary"></i>Shop Audit Logs</h6>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th></tr></thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/pwa.js"></script>
+  <script>
+    const user = PrintFlowApi.getUser();
+    if (!user || !PrintFlowApi.getToken()) window.location.href = "/public/login.html";
+    document.getElementById("ownerLabel").textContent = user.fullName || "Owner";
+    document.getElementById("ownerRole").textContent = user.roleCode || "";
+    document.getElementById("userAvatar").textContent = (user.fullName || "O").charAt(0).toUpperCase();
+
+    function toggleSidebar(show) {
+      document.getElementById("sidebar").classList.toggle("show", show);
+      document.getElementById("sidebarBackdrop").classList.toggle("show", show);
+    }
+
+    document.querySelectorAll(".pf-nav-link[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pf-nav-link[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".pf-tab-pane").forEach(p => p.classList.toggle("d-none", p.id !== target));
+        document.getElementById("pageTitle").textContent = btn.querySelector("span").textContent;
+        toggleSidebar(false);
+        if (target === "tabAudit") loadAudit();
+      });
+    });
+
+    let cachedSettings = null, cachedPayCfg = null;
+
+    async function loadAll() {
+      try {
+        const shop = await PrintFlowApi.request("/api/v1/shops/me");
+        document.getElementById("shopCodeBadge").textContent = shop.shopCode;
+        document.getElementById("shopNameSub").textContent = shop.name + " · " + shop.city;
+        await Promise.all([loadJobsAndSummary(), loadPrinters(), loadAgents(), loadQr(), loadPricing(), loadPaymentConfig(), loadSettings(), loadStaff()]);
+      } catch (err) {
+        PrintFlowApi.toast(err.message, "danger");
+      }
+    }
+
+    async function loadJobsAndSummary() {
+      const [summary, jobs] = await Promise.all([
+        PrintFlowApi.request("/api/v1/shops/me/reports/summary"),
+        PrintFlowApi.request("/api/v1/shops/me/jobs")
+      ]);
+      document.getElementById("kpiTotal").textContent = summary.totalJobs;
+      document.getElementById("kpiPending").textContent = summary.pendingApprovalJobs;
+      document.getElementById("kpiCompleted").textContent = summary.completedJobs;
+      document.getElementById("kpiRevenue").textContent = Number(summary.totalRevenue || 0).toFixed(2);
+      const tbody = document.getElementById("jobsTableBody");
+      tbody.innerHTML = jobs.length ? jobs.map(j => `
+        <tr>
+          <td class="fw-semibold">${PrintFlowApi.esc(j.jobCode)}</td>
+          <td>${j.totalPages}</td>
+          <td>${Number(j.finalAmount || 0).toFixed(2)}</td>
+          <td>${PrintFlowApi.statusBadge(j.paymentStatus)}</td>
+          <td>${PrintFlowApi.statusBadge(j.status)}</td>
+          <td class="d-flex flex-wrap gap-1">
+            ${j.status === "AWAITING_PAYMENT" ? `<button class="btn btn-sm btn-success" onclick="collectCash(${j.id})">Cash Paid</button>` : ""}
+            ${j.status === "PENDING_APPROVAL" ? `<button class="btn btn-sm btn-primary" onclick="jobAction(${j.id},'approve')">Approve</button><button class="btn btn-sm btn-outline-danger" onclick="jobAction(${j.id},'reject')">Reject</button>` : ""}
+            ${(j.status === "QUEUED" || j.status === "PENDING_APPROVAL") ? `<button class="btn btn-sm btn-outline-secondary" onclick="jobAction(${j.id},'cancel')">Cancel</button>` : ""}
+          </td>
+        </tr>`).join("") : '<tr><td colspan="6" class="text-muted text-center py-4">No print jobs yet. Share your Customer QR code to start receiving orders!</td></tr>';
+    }
+
+    async function jobAction(jobId, action) {
+      await PrintFlowApi.request(`/api/v1/shops/me/jobs/${jobId}/${action}`, { method: "POST", body: "{}" });
+      PrintFlowApi.toast(`Job ${action}d`);
+      loadJobsAndSummary();
+    }
+    async function collectCash(jobId) {
+      await PrintFlowApi.request(`/api/v1/shops/me/jobs/${jobId}/payments/collect`, {
+        method: "POST", body: JSON.stringify({ method: "CASH", idempotencyKey: `UI-CASH-${jobId}-${Date.now()}` })
+      });
+      PrintFlowApi.toast("Cash payment recorded");
+      loadJobsAndSummary();
+    }
+    async function loadPrinters() {
+      const printers = await PrintFlowApi.request("/api/v1/shops/me/printers");
+      document.getElementById("printersTableBody").innerHTML = printers.length
+        ? printers.map(p => `<tr><td class="fw-semibold">${PrintFlowApi.esc(p.name)}</td><td>${PrintFlowApi.esc(p.connectionType)}</td><td>${p.supportsColor ? "Yes" : "No"}</td><td>${p.supportsDuplex ? "Yes" : "No"}</td><td>${PrintFlowApi.esc(p.supportedPaperSizes)}</td><td>${PrintFlowApi.statusBadge(p.status)}</td></tr>`).join("")
+        : '<tr><td colspan="6" class="text-muted text-center py-3">No printers synced yet. Start the Windows Print Agent.</td></tr>';
+    }
+    async function loadAgents() {
+      const agents = await PrintFlowApi.request("/api/v1/shops/me/agents");
+      document.getElementById("agentsList").innerHTML = agents.length
+        ? agents.map(a => `<li class="list-group-item d-flex justify-content-between align-items-center px-0"><div><div class="fw-semibold">${PrintFlowApi.esc(a.name)}</div><div class="small text-muted">${PrintFlowApi.esc(a.agentCode)} ${PrintFlowApi.esc(a.hostName || "")}</div></div>${PrintFlowApi.statusBadge(a.status)}</li>`).join("")
+        : '<li class="list-group-item text-muted small px-0">No agents registered yet.</li>';
+    }
+    async function loadQr() {
+      const qr = await PrintFlowApi.request("/api/v1/shops/me/qr");
+      document.getElementById("qrLink").href = qr.uploadUrl;
+      document.getElementById("qrLink").textContent = qr.uploadUrl;
+      const resp = await fetch("/api/v1/shops/me/qr/image?size=260", { headers: { Authorization: "Bearer " + PrintFlowApi.getToken() } });
+      if (resp.ok) document.getElementById("qrImg").src = URL.createObjectURL(await resp.blob());
+    }
+    async function regenerateQr() {
+      await PrintFlowApi.request("/api/v1/shops/me/qr/regenerate", { method: "POST" });
+      PrintFlowApi.toast("QR code regenerated");
+      loadQr();
+    }
+    async function loadPricing() {
+      const rules = await PrintFlowApi.request("/api/v1/shops/me/pricing");
+      document.getElementById("pricingBody").innerHTML = rules.map(r => `
+        <tr><td class="fw-semibold">${PrintFlowApi.esc(r.ruleName)}</td><td>${r.colorMode}</td><td>${r.paperSize}</td><td>${r.duplexMode}</td><td>${r.printQuality}</td><td>${Number(r.pricePerPage).toFixed(2)}</td><td>${Number(r.additionalCharge).toFixed(2)}</td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteRule(${r.id})"><i class="bi bi-trash"></i></button></td></tr>`).join("");
+    }
+    async function deleteRule(id) {
+      await PrintFlowApi.request(`/api/v1/shops/me/pricing/${id}`, { method: "DELETE" });
+      PrintFlowApi.toast("Rule deleted");
+      loadPricing();
+    }
+    async function loadPaymentConfig() {
+      const cfg = await PrintFlowApi.request("/api/v1/shops/me/payment-config");
+      cachedPayCfg = cfg;
+      const f = document.getElementById("paymentForm");
+      f.paymentMode.value = cfg.paymentMode;
+      f.upiId.value = cfg.upiId || "";
+      f.upiDisplayName.value = cfg.upiDisplayName || "";
+      f.cashEnabled.checked = cfg.cashEnabled;
+      f.upiQrEnabled.checked = cfg.upiQrEnabled;
+      f.requirePaymentBeforePrint.checked = cfg.requirePaymentBeforePrint;
+    }
+    async function loadSettings() {
+      const s = await PrintFlowApi.request("/api/v1/shops/me/settings");
+      cachedSettings = s;
+      const f = document.getElementById("settingsForm");
+      f.autoPrintEnabled.checked = s.autoPrintEnabled;
+      f.manualApprovalRequired.checked = s.manualApprovalRequired;
+      f.queuePaused.checked = s.queuePaused;
+      f.maxRetryAttempts.value = s.maxRetryAttempts;
+      f.fileRetentionHours.value = s.fileRetentionHours;
+      f.customerSessionTtlMinutes.value = s.customerSessionTtlMinutes;
+      f.maxUploadMb.value = s.maxUploadMb;
+      f.allowedFormats.value = s.allowedFormats;
+      f.brandTagline.value = s.brandTagline || "";
+    }
+    async function loadStaff() {
+      const staff = await PrintFlowApi.request("/api/v1/shops/me/staff");
+      document.getElementById("staffBody").innerHTML = staff.map(u => `<tr><td class="fw-semibold">${PrintFlowApi.esc(u.fullName)}</td><td>${PrintFlowApi.esc(u.email)}</td><td>${PrintFlowApi.esc(u.roleCode)}</td><td>${PrintFlowApi.statusBadge(u.active ? "ACTIVE" : "OFFLINE")}</td></tr>`).join("");
+    }
+    async function loadAudit() {
+      const page = await PrintFlowApi.request("/api/v1/shops/me/audit-logs?size=30");
+      document.getElementById("auditBody").innerHTML = (page.content || []).map(l => `
+        <tr><td class="small text-muted">${PrintFlowApi.esc(l.createdAt)}</td><td>${PrintFlowApi.esc(l.actorType)}</td><td><code>${PrintFlowApi.esc(l.action)}</code></td><td>${PrintFlowApi.esc(l.resourceType)} #${PrintFlowApi.esc(l.resourceId || "")}</td></tr>`).join("")
+        || '<tr><td colspan="4" class="text-muted text-center py-3">No audit entries yet.</td></tr>';
+    }
+
+    document.getElementById("agentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await PrintFlowApi.request("/api/v1/shops/me/agents", { method: "POST", body: JSON.stringify({ name: document.getElementById("agentName").value }) });
+      const alertBox = document.getElementById("agentKeyAlert");
+      alertBox.classList.remove("d-none");
+      alertBox.innerHTML = `<strong>Save this API key now (shown once):</strong><br>Code: <code>${PrintFlowApi.esc(res.agent.agentCode)}</code><br>API Key: <code>${PrintFlowApi.esc(res.plainApiKeyOnce)}</code>`;
+      e.target.reset(); loadAgents();
+    });
+    document.getElementById("priceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      data.pricePerPage = Number(data.pricePerPage); data.additionalCharge = Number(data.additionalCharge || 0);
+      await PrintFlowApi.request("/api/v1/shops/me/pricing", { method: "POST", body: JSON.stringify(data) });
+      e.target.reset(); PrintFlowApi.toast("Pricing rule added"); loadPricing();
+    });
+    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); const f = e.target;
+      await PrintFlowApi.request("/api/v1/shops/me/payment-config", {
+        method: "PUT",
+        body: JSON.stringify({
+          paymentMode: f.paymentMode.value, cashEnabled: f.cashEnabled.checked, upiQrEnabled: f.upiQrEnabled.checked,
+          upiId: f.upiId.value, upiDisplayName: f.upiDisplayName.value,
+          onlineEnabled: cachedPayCfg ? cachedPayCfg.onlineEnabled : false,
+          gatewayProvider: cachedPayCfg ? cachedPayCfg.gatewayProvider : null,
+          gatewayKeyId: cachedPayCfg ? cachedPayCfg.gatewayKeyId : null,
+          requirePaymentBeforePrint: f.requirePaymentBeforePrint.checked,
+          currency: cachedPayCfg ? cachedPayCfg.currency : "INR"
+        })
+      });
+      PrintFlowApi.toast("Payment settings saved");
+    });
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); const f = e.target;
+      await PrintFlowApi.request("/api/v1/shops/me/settings", {
+        method: "PUT",
+        body: JSON.stringify({
+          primaryColor: cachedSettings?.primaryColor || "#2563eb", brandTagline: f.brandTagline.value,
+          autoPrintEnabled: f.autoPrintEnabled.checked, manualApprovalRequired: f.manualApprovalRequired.checked,
+          queuePaused: f.queuePaused.checked, maxRetryAttempts: Number(f.maxRetryAttempts.value),
+          jobExpirationMinutes: cachedSettings?.jobExpirationMinutes || 120,
+          failedJobPolicy: cachedSettings?.failedJobPolicy || "HOLD_FOR_REVIEW",
+          fileRetentionHours: Number(f.fileRetentionHours.value),
+          customerSessionTtlMinutes: Number(f.customerSessionTtlMinutes.value),
+          maxUploadMb: Number(f.maxUploadMb.value), allowedFormats: f.allowedFormats.value
+        })
+      });
+      PrintFlowApi.toast("Settings saved");
+    });
+    document.getElementById("staffForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries()); data.roleCode = "SHOP_STAFF";
+      await PrintFlowApi.request("/api/v1/shops/me/staff", { method: "POST", body: JSON.stringify(data) });
+      e.target.reset(); PrintFlowApi.toast("Staff member added"); loadStaff();
+    });
+
+    loadAll();
+    setInterval(loadJobsAndSummary, 15000);
+  </script>
+</body>
+</html>

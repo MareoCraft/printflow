@@ -1,0 +1,8 @@
+# PrintFlow Print Agent Configuration Example
+# Copy to agent.properties (gitignored) or supply as environment variables.
+
+PRINTFLOW_SERVER_URL=http://localhost:8080
+PRINTFLOW_AGENT_CODE=
+PRINTFLOW_AGENT_API_KEY=
+PRINTFLOW_HEARTBEAT_SECONDS=30
+PRINTFLOW_POLL_SECONDS=5

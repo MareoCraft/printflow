@@ -1,0 +1,325 @@
+:root {
+  --pf-sidebar-bg: #0b1120;
+  --pf-sidebar-hover: rgba(255, 255, 255, 0.07);
+  --pf-sidebar-active: linear-gradient(90deg, rgba(37, 99, 235, 0.28), rgba(37, 99, 235, 0.06));
+  --pf-sidebar-width: 264px;
+  --pf-primary: #2563eb;
+  --pf-primary-dark: #1d4ed8;
+  --pf-bg: #f1f5f9;
+  --pf-surface: #ffffff;
+  --pf-border: #e2e8f0;
+  --pf-text: #0f172a;
+  --pf-muted: #64748b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background-color: var(--pf-bg);
+  color: var(--pf-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Navbar (public pages) */
+.pf-navbar {
+  background: rgba(11, 17, 32, 0.96);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 16px rgba(11, 17, 32, 0.18);
+}
+
+.pf-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+/* Public Hero */
+.pf-hero {
+  background: radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.35), transparent 45%),
+              linear-gradient(135deg, #0b1120 0%, #172554 55%, #1d4ed8 100%);
+  color: #ffffff;
+  padding: 5.5rem 0 4.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.pf-hero-glass {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  border-radius: 1.25rem;
+}
+
+/* Cards & Elevation */
+.pf-card {
+  border: 1px solid var(--pf-border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.025);
+  background: var(--pf-surface);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pf-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* Dashboard App Shell with Stylish Responsive Sidebar */
+.pf-app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.pf-sidebar {
+  width: var(--pf-sidebar-width);
+  background: var(--pf-sidebar-bg);
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1045;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pf-sidebar-header {
+  padding: 1.25rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pf-sidebar-section {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #64748b;
+  padding: 1rem 1.25rem 0.35rem;
+}
+
+.pf-sidebar-nav {
+  padding: 0.5rem 0.75rem;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.pf-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.65rem;
+  margin-bottom: 0.15rem;
+  text-align: left;
+  position: relative;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pf-nav-link i {
+  font-size: 1.05rem;
+  width: 20px;
+  text-align: center;
+}
+
+.pf-nav-link:hover {
+  color: #f8fafc;
+  background: var(--pf-sidebar-hover);
+}
+
+.pf-nav-link.active {
+  color: #ffffff;
+  background: var(--pf-sidebar-active);
+  font-weight: 600;
+}
+
+.pf-nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 20%;
+  bottom: 20%;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #3b82f6;
+}
+
+.pf-sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pf-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 17, 32, 0.55);
+  z-index: 1040;
+  backdrop-filter: blur(2px);
+}
+
+.pf-main {
+  margin-left: var(--pf-sidebar-width);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-topbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--pf-border);
+  padding: 0.85rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.pf-content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+@media (max-width: 991.98px) {
+  .pf-sidebar {
+    transform: translateX(-100%);
+  }
+  .pf-sidebar.show {
+    transform: translateX(0);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .pf-sidebar-backdrop.show {
+    display: block;
+  }
+  .pf-main {
+    margin-left: 0;
+  }
+  .pf-content {
+    padding: 1rem;
+  }
+  .pf-topbar {
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* KPI Stat Cards */
+.pf-kpi-card {
+  border: 1px solid var(--pf-border);
+  border-radius: 1rem;
+  background: #fff;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.pf-kpi {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.pf-kpi-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* Auth Split Layout */
+.pf-auth-side {
+  background: radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.3), transparent 50%),
+              linear-gradient(155deg, #0b1120 0%, #1e3a8a 100%);
+  color: #fff;
+}
+
+/* Upload Dropzone */
+.pf-dropzone {
+  border: 2px dashed #cbd5e1;
+  border-radius: 1rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  background: #f8fafc;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+}
+.pf-dropzone:hover, .pf-dropzone.dragover {
+  border-color: var(--pf-primary);
+  background: #eff6ff;
+}
+
+/* Tables & Badges */
+.table thead th {
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  font-weight: 600;
+  border-bottom-width: 1px;
+  background: #f8fafc;
+}
+
+.pf-badge-status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.38em 0.7em;
+  border-radius: 999px;
+}
+
+.pf-qr-box {
+  background: #fff;
+  border: 2px dashed #cbd5e1;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  display: inline-block;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.pf-install-btn {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff !important;
+  border: none;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+.pf-install-btn:hover {
+  filter: brightness(1.08);
+}
+
+.pf-step-pill {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}

@@ -1,0 +1,13 @@
+.git
+.gitignore
+**/target
+**/*.log
+storage/
+uploads/
+logs/
+.env
+*.env
+.idea
+.vscode
+mermaid-diagram.png
+docs/
