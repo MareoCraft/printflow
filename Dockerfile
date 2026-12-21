@@ -29,7 +29,7 @@ USER printflow
 ENV PORT=8080 \
     SPRING_PROFILES_ACTIVE=prod \
     PRINTFLOW_STORAGE_DIR=/app/storage/private \
-    JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -XX:+UseG1GC"
+    JAVA_OPTS="-XX:MaxRAMPercentage=65.0 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom"
 
 EXPOSE 8080
 
