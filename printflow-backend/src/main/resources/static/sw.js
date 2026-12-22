@@ -1,11 +1,11 @@
-const CACHE_NAME = "printflow-static-v1";
+const CACHE_NAME = "printflow-static-v2";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/assets/css/printflow.css",
-  "/assets/js/api.js",
-  "/assets/js/pwa.js",
+  "/assets/css/printflow.css?v=2",
+  "/assets/js/api.js?v=2",
+  "/assets/js/pwa.js?v=2",
   "/assets/img/icon-192.png",
   "/assets/img/icon-512.png",
   "/public/login.html",
