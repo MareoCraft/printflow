@@ -1,5 +1,42 @@
 const PrintFlowApi = {
   _activeRequests: 0,
+  _overlayTimer: null,
+  _getOverlay() {
+    let ov = document.getElementById("pf-print-overlay");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "pf-print-overlay";
+      ov.innerHTML = `
+        <div class="pf-printer-anim" aria-hidden="true">
+          <div class="pf-printer-top"></div>
+          <div class="pf-printer-body">
+            <div class="pf-printer-led"></div>
+            <div class="pf-printer-slot"></div>
+          </div>
+          <div class="pf-printer-paper">
+            <div class="pf-paper-line"></div>
+            <div class="pf-paper-line"></div>
+            <div class="pf-paper-line"></div>
+            <div class="pf-paper-line"></div>
+          </div>
+        </div>
+        <div class="pf-print-overlay-text" id="pf-print-overlay-text">Processing...</div>`;
+      document.body.appendChild(ov);
+    }
+    return ov;
+  },
+  showPrintLoader(text = "Printing your request...") {
+    const ov = this._getOverlay();
+    const label = ov.querySelector("#pf-print-overlay-text");
+    if (label) label.textContent = text;
+    ov.classList.add("show");
+  },
+  hidePrintLoader() {
+    clearTimeout(this._overlayTimer);
+    this._overlayTimer = null;
+    const ov = document.getElementById("pf-print-overlay");
+    if (ov) ov.classList.remove("show");
+  },
   _getLoader() {
     let bar = document.getElementById("pf-top-loader");
     if (!bar) {
@@ -9,11 +46,17 @@ const PrintFlowApi = {
     }
     return bar;
   },
-  _startLoad() {
+  _startLoad(label) {
     this._activeRequests++;
     const bar = this._getLoader();
     bar.classList.remove("done");
     bar.classList.add("active");
+    // Show the full printer animation overlay if a request takes > 350ms (no flicker on instant calls!)
+    if (!this._overlayTimer) {
+      this._overlayTimer = setTimeout(() => {
+        if (this._activeRequests > 0) this.showPrintLoader(label || "Loading PrintFlow...");
+      }, 350);
+    }
   },
   _endLoad() {
     this._activeRequests = Math.max(0, this._activeRequests - 1);
@@ -21,8 +64,23 @@ const PrintFlowApi = {
       const bar = this._getLoader();
       bar.classList.remove("active");
       bar.classList.add("done");
+      this.hidePrintLoader();
+      this._releaseBusyButtons();
       setTimeout(() => bar.classList.remove("done"), 300);
     }
+  },
+  _markButtonBusy(btn) {
+    if (!btn || btn.classList.contains("pf-btn-busy") || btn.hasAttribute("data-no-loader")) return;
+    btn.classList.add("pf-btn-busy");
+    btn.dataset.pfWasDisabled = btn.disabled ? "1" : "0";
+    btn.disabled = true;
+  },
+  _releaseBusyButtons() {
+    document.querySelectorAll(".pf-btn-busy").forEach((btn) => {
+      btn.classList.remove("pf-btn-busy");
+      if (btn.dataset.pfWasDisabled !== "1") btn.disabled = false;
+      delete btn.dataset.pfWasDisabled;
+    });
   },
   getToken() {
     return localStorage.getItem("pf_token");
@@ -152,12 +210,35 @@ const PrintFlowApi = {
   }
 };
 
-// Trigger smooth top loading bar when navigating internal links
+// Trigger smooth printer loading animation on internal page navigations
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[href]");
-  if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
-  const href = link.getAttribute("href") || "";
-  if (href.startsWith("/") && !href.startsWith("/api/")) {
-    PrintFlowApi._startLoad();
+  if (link && link.target !== "_blank" && !link.hasAttribute("download")) {
+    const href = link.getAttribute("href") || "";
+    if (href.startsWith("/") && !href.startsWith("/api/")) {
+      PrintFlowApi.showPrintLoader("Opening page...");
+      PrintFlowApi._getLoader().classList.add("active");
+      return;
+    }
   }
+  // Automatic button spinner for every action button click (no flicker — released automatically when API completes)
+  const btn = e.target.closest("button");
+  if (btn && btn.type !== "button" || (btn && btn.onclick && !btn.classList.contains("pf-nav-link") && !btn.classList.contains("navbar-toggler"))) {
+    PrintFlowApi._markButtonBusy(btn);
+    setTimeout(() => {
+      if (PrintFlowApi._activeRequests === 0) PrintFlowApi._releaseBusyButtons();
+    }, 600);
+  }
+});
+
+// Automatic busy state on every form submit (Login, Register, Save Settings, Add Rule, etc.)
+document.addEventListener("submit", (e) => {
+  const submitBtn = e.target.querySelector("button[type='submit'], button:not([type])");
+  if (submitBtn) PrintFlowApi._markButtonBusy(submitBtn);
+}, true);
+
+// Hide printer overlay when returning via browser Back/Forward cache
+window.addEventListener("pageshow", () => {
+  PrintFlowApi.hidePrintLoader();
+  PrintFlowApi._releaseBusyButtons();
 });
