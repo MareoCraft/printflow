@@ -1,11 +1,23 @@
 server:
   port: ${PORT:${SERVER_PORT:8080}}
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json,image/svg+xml
+  tomcat:
+    connection-timeout: 15s
 
 spring:
   application:
     name: printflow-backend
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 7d
+          cache-public: true
 
   jpa:
     open-in-view: false
@@ -16,6 +28,9 @@ spring:
         format_sql: false
         jdbc:
           time_zone: UTC
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
 
   flyway:
     enabled: true

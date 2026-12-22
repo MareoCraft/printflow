@@ -108,7 +108,8 @@
       await PrintFlowApi.request(`/api/v1/shops/me/jobs/${id}/payments/collect`, { method: "POST", body: JSON.stringify({ method: "CASH", idempotencyKey: `STF-${id}-${Date.now()}` }) });
       PrintFlowApi.toast("Cash collected"); loadData();
     }
-    loadData(); setInterval(loadData, 15000);
+    loadData();
+    setInterval(() => { if (!document.hidden) loadData().catch(() => {}); }, 20000);
   </script>
 </body>
 </html>

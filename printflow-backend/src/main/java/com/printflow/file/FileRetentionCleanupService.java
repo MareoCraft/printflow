@@ -36,11 +36,19 @@ public class FileRetentionCleanupService {
     public int purgeExpiredFiles() {
         Instant now = Instant.now();
         List<PrintJobFile> activeFiles = fileRepository.findByDeletedAtIsNull();
+        if (activeFiles.isEmpty()) {
+            return 0;
+        }
+        // Cache retention hours per shop to avoid N+1 database queries
+        java.util.Map<Long, Integer> retentionCache = new java.util.HashMap<>();
         int purged = 0;
         for (PrintJobFile file : activeFiles) {
-            int retentionHours = settingsRepository.findByShopId(file.getShopId())
-                    .map(ShopSettings::getFileRetentionHours)
-                    .orElse(1);
+            int retentionHours = retentionCache.computeIfAbsent(
+                    file.getShopId(),
+                    sid -> settingsRepository.findByShopId(sid)
+                            .map(ShopSettings::getFileRetentionHours)
+                            .orElse(1)
+            );
             if (file.getCreatedAt().plus(Duration.ofHours(retentionHours)).isBefore(now)) {
                 storageService.deleteQuietly(file.getStorageKey());
                 file.setDeletedAt(now);
