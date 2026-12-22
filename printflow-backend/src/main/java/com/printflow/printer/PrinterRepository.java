@@ -10,4 +10,6 @@ public interface PrinterRepository extends JpaRepository<Printer, Long> {
     List<Printer> findByShopIdAndEnabledTrueOrderByPreferredDescPriorityAscIdAsc(Long shopId);
     Optional<Printer> findByIdAndShopId(Long id, Long shopId);
     Optional<Printer> findByShopIdAndAgentIdAndSystemName(Long shopId, Long agentId, String systemName);
+    long countByShopId(Long shopId);
+    long countByShopIdAndStatus(Long shopId, String status);
 }

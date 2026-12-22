@@ -1,15 +1,11 @@
-const CACHE_NAME = "printflow-static-v2";
+const CACHE_NAME = "printflow-static-v3";
 const STATIC_ASSETS = [
-  "/",
-  "/index.html",
   "/manifest.json",
   "/assets/css/printflow.css?v=2",
   "/assets/js/api.js?v=2",
   "/assets/js/pwa.js?v=2",
   "/assets/img/icon-192.png",
-  "/assets/img/icon-512.png",
-  "/public/login.html",
-  "/public/register.html"
+  "/assets/img/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -30,10 +26,29 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  // NEVER cache API calls, uploads, file downloads, or non-GET requests (tenant security!)
+  // NEVER cache API calls, uploads, file downloads, or WebSocket traffic (strict tenant security!)
   if (event.request.method !== "GET" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/ws/")) {
     return;
   }
+
+  // Instant Cache-First for versioned static assets (CSS, JS, images, icons) — 0ms repeat loads!
+  if (url.origin === self.location.origin && url.pathname.startsWith("/assets/")) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.status === 200) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return resp;
+        });
+      })
+    );
+    return;
+  }
+
+  // Network-First for HTML pages so deployments always appear immediately
   event.respondWith(
     fetch(event.request)
       .then((resp) => {

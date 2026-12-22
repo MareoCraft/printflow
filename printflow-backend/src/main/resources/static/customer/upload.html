@@ -104,7 +104,7 @@
   <script src="/assets/js/pwa.js?v=2"></script>
   <script>
     const qrToken = new URLSearchParams(window.location.search).get("qr");
-    let sessionToken = null, currentJobCode = null;
+    let sessionToken = null, currentJobCode = null, uploadedFilesCache = [];
     function fillSelect(sel, csv) {
       sel.innerHTML = String(csv || "").split(",").filter(Boolean).map(v => `<option value="${v.trim()}">${v.trim()}</option>`).join("");
     }
@@ -115,7 +115,12 @@
         return;
       }
       try {
-        const info = await PrintFlowApi.request(`/api/v1/public/qr/${encodeURIComponent(qrToken)}`);
+        // Fire shop metadata + session creation IN PARALLEL (cuts QR load time in half!)
+        const [info, session] = await Promise.all([
+          PrintFlowApi.request(`/api/v1/public/qr/${encodeURIComponent(qrToken)}`),
+          PrintFlowApi.request(`/api/v1/public/qr/${encodeURIComponent(qrToken)}/sessions`, { method: "POST", body: JSON.stringify({}) })
+        ]);
+        sessionToken = session.sessionToken;
         document.getElementById("shopTitle").textContent = info.shopName;
         document.getElementById("shopCity").textContent = info.city;
         document.getElementById("uploadHint").textContent = `Allowed: ${info.allowedFormats} · Max ${info.maxUploadMb} MB`;
@@ -127,12 +132,21 @@
         fillSelect(f.printQuality, info.allowedQualities);
         fillSelect(f.pagesPerSheet, info.allowedPagesPerSheet);
         f.copies.min = info.minCopies; f.copies.max = info.maxCopies;
-        const session = await PrintFlowApi.request(`/api/v1/public/qr/${encodeURIComponent(qrToken)}/sessions`, { method: "POST", body: JSON.stringify({}) });
-        sessionToken = session.sessionToken;
       } catch (err) {
         document.getElementById("errBox").textContent = err.message;
         document.getElementById("errBox").classList.remove("d-none");
       }
+    }
+    function renderFiles(files) {
+      uploadedFilesCache = files;
+      document.getElementById("filesList").innerHTML = files.map(f => `
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <div><div class="fw-semibold small">${PrintFlowApi.esc(f.originalFilename)}</div><div class="text-muted small">${f.pageCount} page(s) · ${(f.fileSizeBytes/1024).toFixed(1)} KB</div></div>
+          <div class="d-flex gap-1">
+            <a class="btn btn-sm btn-outline-secondary" target="_blank" href="/api/v1/public/sessions/${sessionToken}/files/${f.id}/preview"><i class="bi bi-eye"></i></a>
+            <button class="btn btn-sm btn-outline-danger" onclick="removeFile(${f.id})"><i class="bi bi-trash"></i></button>
+          </div>
+        </li>`).join("");
     }
     async function uploadFileList(fileList) {
       if (!fileList || !fileList.length || !sessionToken) return;
@@ -145,18 +159,19 @@
       bar.style.width = "0%";
       pct.textContent = "0%";
       try {
-        await PrintFlowApi.uploadWithProgress(`/api/v1/public/sessions/${sessionToken}/files`, fd, (p) => {
+        const added = await PrintFlowApi.uploadWithProgress(`/api/v1/public/sessions/${sessionToken}/files`, fd, (p) => {
           bar.style.width = p + "%";
           pct.textContent = p + "%";
         });
         bar.style.width = "100%";
         pct.textContent = "100%";
+        // Render directly from upload response — zero extra GET round-trip!
+        renderFiles([...uploadedFilesCache, ...(Array.isArray(added) ? added : [])]);
         PrintFlowApi.toast("Files uploaded & validated!");
-        await refreshFiles();
       } catch (err) {
         PrintFlowApi.toast(err.message, "danger");
       } finally {
-        setTimeout(() => wrap.classList.add("d-none"), 600);
+        setTimeout(() => wrap.classList.add("d-none"), 500);
       }
     }
     document.getElementById("fileInput").addEventListener("change", (e) => { uploadFileList(e.target.files); e.target.value = ""; });
@@ -166,19 +181,11 @@
     dz.addEventListener("drop", e => uploadFileList(e.dataTransfer.files));
 
     async function refreshFiles() {
-      const files = await PrintFlowApi.request(`/api/v1/public/sessions/${sessionToken}/files`);
-      document.getElementById("filesList").innerHTML = files.map(f => `
-        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-          <div><div class="fw-semibold small">${PrintFlowApi.esc(f.originalFilename)}</div><div class="text-muted small">${f.pageCount} page(s) · ${(f.fileSizeBytes/1024).toFixed(1)} KB</div></div>
-          <div class="d-flex gap-1">
-            <a class="btn btn-sm btn-outline-secondary" target="_blank" href="/api/v1/public/sessions/${sessionToken}/files/${f.id}/preview"><i class="bi bi-eye"></i></a>
-            <button class="btn btn-sm btn-outline-danger" onclick="removeFile(${f.id})"><i class="bi bi-trash"></i></button>
-          </div>
-        </li>`).join("");
+      renderFiles(await PrintFlowApi.request(`/api/v1/public/sessions/${sessionToken}/files`));
     }
     async function removeFile(id) {
       await PrintFlowApi.request(`/api/v1/public/sessions/${sessionToken}/files/${id}`, { method: "DELETE" });
-      refreshFiles();
+      renderFiles(uploadedFilesCache.filter(f => f.id !== id));
     }
     document.getElementById("optForm").addEventListener("submit", async (e) => {
       e.preventDefault(); const f = e.target;

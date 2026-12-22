@@ -6,6 +6,8 @@ server:
     mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json,image/svg+xml
   tomcat:
     connection-timeout: 15s
+    keep-alive-timeout: 60s
+    max-keep-alive-requests: 200
 
 spring:
   application:
@@ -31,6 +33,9 @@ spring:
           batch_size: 25
         order_inserts: true
         order_updates: true
+        default_batch_fetch_size: 25
+        query:
+          in_clause_parameter_padding: true
 
   flyway:
     enabled: true

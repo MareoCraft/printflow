@@ -1,11 +1,8 @@
 package com.printflow.report;
 
 import com.printflow.common.ApiResponse;
-import com.printflow.payment.Payment;
 import com.printflow.payment.PaymentRepository;
-import com.printflow.printer.Printer;
 import com.printflow.printer.PrinterRepository;
-import com.printflow.queue.PrintJob;
 import com.printflow.queue.PrintJobRepository;
 import com.printflow.tenant.TenantContextResolver;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
@@ -42,33 +39,27 @@ public class ShopReportController {
     @Transactional(readOnly = true)
     public ApiResponse<Map<String, Object>> summary() {
         Long shopId = tenantResolver.requireCurrentShopId();
-        List<PrintJob> jobs = jobRepository.findByShopIdOrderByCreatedAtDesc(shopId);
-        List<Payment> payments = paymentRepository.findByShopIdOrderByCreatedAtDesc(shopId);
-        List<Printer> printers = printerRepository.findByShopIdOrderByPriorityAscIdAsc(shopId);
-
-        long completed = jobs.stream().filter(j -> "COMPLETED".equals(j.getStatus())).count();
-        long pendingApproval = jobs.stream().filter(j -> "PENDING_APPROVAL".equals(j.getStatus())).count();
-        long awaitingPayment = jobs.stream().filter(j -> "AWAITING_PAYMENT".equals(j.getStatus())).count();
-        long queued = jobs.stream().filter(j -> "QUEUED".equals(j.getStatus())).count();
-        long uncertain = jobs.stream().filter(j -> "UNCERTAIN_REVIEW".equals(j.getStatus())).count();
-
-        BigDecimal totalRevenue = payments.stream()
-                .filter(p -> "PAID".equals(p.getStatus()))
-                .map(Payment::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        long printersIdle = printers.stream().filter(p -> "IDLE".equals(p.getStatus())).count();
-        long printersBusy = printers.stream().filter(p -> "BUSY".equals(p.getStatus())).count();
+        // Fast SQL aggregate counts/sums — avoids loading entire tables into JVM memory
+        long totalJobs = jobRepository.countByShopId(shopId);
+        long completed = jobRepository.countByShopIdAndStatus(shopId, "COMPLETED");
+        long pendingApproval = jobRepository.countByShopIdAndStatus(shopId, "PENDING_APPROVAL");
+        long awaitingPayment = jobRepository.countByShopIdAndStatus(shopId, "AWAITING_PAYMENT");
+        long queued = jobRepository.countByShopIdAndStatus(shopId, "QUEUED");
+        long uncertain = jobRepository.countByShopIdAndStatus(shopId, "UNCERTAIN_REVIEW");
+        BigDecimal totalRevenue = paymentRepository.sumPaidAmountByShopId(shopId);
+        long totalPrinters = printerRepository.countByShopId(shopId);
+        long printersIdle = printerRepository.countByShopIdAndStatus(shopId, "IDLE");
+        long printersBusy = printerRepository.countByShopIdAndStatus(shopId, "BUSY");
 
         return ApiResponse.ok(Map.ofEntries(
-                Map.entry("totalJobs", jobs.size()),
+                Map.entry("totalJobs", totalJobs),
                 Map.entry("completedJobs", completed),
                 Map.entry("pendingApprovalJobs", pendingApproval),
                 Map.entry("awaitingPaymentJobs", awaitingPayment),
                 Map.entry("queuedJobs", queued),
                 Map.entry("uncertainJobs", uncertain),
-                Map.entry("totalRevenue", totalRevenue),
-                Map.entry("totalPrinters", printers.size()),
+                Map.entry("totalRevenue", totalRevenue != null ? totalRevenue : BigDecimal.ZERO),
+                Map.entry("totalPrinters", totalPrinters),
                 Map.entry("idlePrinters", printersIdle),
                 Map.entry("busyPrinters", printersBusy)
         ));
@@ -79,14 +70,13 @@ public class ShopReportController {
     @Transactional(readOnly = true)
     public ApiResponse<Map<String, BigDecimal>> revenueByMethod() {
         Long shopId = tenantResolver.requireCurrentShopId();
-        List<Payment> payments = paymentRepository.findByShopIdOrderByCreatedAtDesc(shopId);
-        Map<String, BigDecimal> byMethod = new java.util.LinkedHashMap<>();
+        Map<String, BigDecimal> byMethod = new LinkedHashMap<>();
         byMethod.put("CASH", BigDecimal.ZERO);
         byMethod.put("UPI_QR", BigDecimal.ZERO);
         byMethod.put("ONLINE", BigDecimal.ZERO);
-        for (Payment p : payments) {
-            if ("PAID".equals(p.getStatus())) {
-                byMethod.merge(p.getPaymentMethod(), p.getAmount(), BigDecimal::add);
+        for (Object[] row : paymentRepository.sumPaidAmountGroupedByMethod(shopId)) {
+            if (row[0] != null && row[1] instanceof BigDecimal sum) {
+                byMethod.put(row[0].toString(), sum);
             }
         }
         return ApiResponse.ok(byMethod);
