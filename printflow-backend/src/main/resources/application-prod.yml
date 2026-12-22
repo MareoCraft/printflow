@@ -13,6 +13,10 @@ spring:
       max-lifetime: 900000
       keepalive-time: 300000
 
+printflow:
+  frontend:
+    base-url: ${PRINTFLOW_FRONTEND_BASE_URL:https://printflow-6rtb.onrender.com}
+
 logging:
   level:
     com.printflow: INFO
