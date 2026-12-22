@@ -141,7 +141,7 @@
                 </div>
                 <div class="table-responsive">
                   <table class="table table-hover align-middle mb-0">
-                    <thead><tr><th>Name</th><th>Type</th><th>Color</th><th>Duplex</th><th>Sizes</th><th>Status</th></tr></thead>
+                    <thead><tr><th>Name</th><th>Type</th><th>Color</th><th>Duplex</th><th>Sizes</th><th>Status</th><th>Action</th></tr></thead>
                     <tbody id="printersTableBody"></tbody>
                   </table>
                 </div>
@@ -158,7 +158,8 @@
                 <div class="alert alert-info py-2 px-3 small mb-3">
                   <i class="bi bi-info-circle me-1"></i>
                   <strong>How to detect USB/Wi-Fi printers:</strong> Browsers cannot access local USB printers directly.
-                  Run <code>printflow-agent\run-agent.bat</code> on the Windows PC connected to your printer and enter your Agent Code &amp; API Key.
+                  Run <a href="https://github.com/MareoCraft/printflow/blob/main/printflow-agent/run-agent.bat" target="_blank" rel="noopener" class="fw-semibold text-decoration-underline"><code>printflow-agent\run-agent.bat</code></a>
+                  on the Windows PC connected to your printer and enter your Server URL, Agent Code &amp; API Key.
                 </div>
                 <ul class="list-group list-group-flush" id="agentsList"></ul>
               </div>
@@ -383,8 +384,18 @@
     async function loadPrinters() {
       const printers = await PrintFlowApi.request("/api/v1/shops/me/printers");
       document.getElementById("printersTableBody").innerHTML = printers.length
-        ? printers.map(p => `<tr><td class="fw-semibold">${PrintFlowApi.esc(p.name)}</td><td>${PrintFlowApi.esc(p.connectionType)}</td><td>${p.supportsColor ? "Yes" : "No"}</td><td>${p.supportsDuplex ? "Yes" : "No"}</td><td>${PrintFlowApi.esc(p.supportedPaperSizes)}</td><td>${PrintFlowApi.statusBadge(p.status)}</td></tr>`).join("")
-        : '<tr><td colspan="6" class="text-muted text-center py-3">No printers synced yet. Start the Windows Print Agent.</td></tr>';
+        ? printers.map(p => `<tr><td class="fw-semibold">${PrintFlowApi.esc(p.name)}</td><td>${PrintFlowApi.esc(p.connectionType)}</td><td>${p.supportsColor ? "Yes" : "No"}</td><td>${p.supportsDuplex ? "Yes" : "No"}</td><td>${PrintFlowApi.esc(p.supportedPaperSizes)}</td><td>${PrintFlowApi.statusBadge(p.status)}</td><td><button class="btn btn-sm btn-outline-danger" title="Delete printer" onclick="deletePrinter(${p.id}, '${PrintFlowApi.esc(p.name)}')"><i class="bi bi-trash"></i></button></td></tr>`).join("")
+        : '<tr><td colspan="7" class="text-muted text-center py-3">No printers synced yet. Start the Windows Print Agent.</td></tr>';
+    }
+    async function deletePrinter(id, name) {
+      if (!confirm(`Delete printer "${name}" from your shop?`)) return;
+      try {
+        await PrintFlowApi.request(`/api/v1/shops/me/printers/${id}`, { method: "DELETE" });
+        PrintFlowApi.toast("Printer deleted");
+        loadPrinters();
+      } catch (err) {
+        PrintFlowApi.toast(err.message, "danger");
+      }
     }
     async function loadAgents() {
       const agents = await PrintFlowApi.request("/api/v1/shops/me/agents");
