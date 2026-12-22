@@ -41,6 +41,15 @@
             <div class="text-muted small mt-1" id="uploadHint">PDF, JPG, JPEG, PNG</div>
           </label>
           <input type="file" id="fileInput" class="d-none" multiple accept=".pdf,.jpg,.jpeg,.png">
+          <div id="uploadProgressWrap" class="mb-3 d-none">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="fw-semibold text-primary"><span class="spinner-border spinner-border-sm me-1"></span>Uploading &amp; validating files...</span>
+              <span id="uploadPct">0%</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" style="width: 0%;"></div>
+            </div>
+          </div>
           <div class="alert alert-info py-2 px-3 small d-flex align-items-center gap-2 mb-3">
             <i class="bi bi-shield-check fs-5 flex-shrink-0"></i>
             <span>Uploaded documents and photos are automatically and permanently deleted after <strong>1 hour</strong>.</span>
@@ -129,10 +138,26 @@
       if (!fileList || !fileList.length || !sessionToken) return;
       const fd = new FormData();
       for (const f of fileList) fd.append("files", f);
+      const wrap = document.getElementById("uploadProgressWrap");
+      const bar = document.getElementById("uploadProgressBar");
+      const pct = document.getElementById("uploadPct");
+      wrap.classList.remove("d-none");
+      bar.style.width = "0%";
+      pct.textContent = "0%";
       try {
-        await PrintFlowApi.request(`/api/v1/public/sessions/${sessionToken}/files`, { method: "POST", body: fd });
-        PrintFlowApi.toast("Files uploaded"); refreshFiles();
-      } catch (err) { PrintFlowApi.toast(err.message, "danger"); }
+        await PrintFlowApi.uploadWithProgress(`/api/v1/public/sessions/${sessionToken}/files`, fd, (p) => {
+          bar.style.width = p + "%";
+          pct.textContent = p + "%";
+        });
+        bar.style.width = "100%";
+        pct.textContent = "100%";
+        PrintFlowApi.toast("Files uploaded & validated!");
+        await refreshFiles();
+      } catch (err) {
+        PrintFlowApi.toast(err.message, "danger");
+      } finally {
+        setTimeout(() => wrap.classList.add("d-none"), 600);
+      }
     }
     document.getElementById("fileInput").addEventListener("change", (e) => { uploadFileList(e.target.files); e.target.value = ""; });
     const dz = document.getElementById("dropzone");

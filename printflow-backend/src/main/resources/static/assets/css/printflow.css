@@ -323,3 +323,99 @@ body {
   font-weight: 700;
   font-size: 0.85rem;
 }
+
+/* ===== Smooth State Animations (Loading, Uploading, Navigating, Feedback) ===== */
+
+/* Top indeterminate progress bar during API calls & navigation */
+#pf-top-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, #2563eb, #38bdf8, #2563eb);
+  background-size: 200% 100%;
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: width 0.25s ease, opacity 0.2s ease;
+  animation: pfGradientFlow 1.2s linear infinite;
+}
+#pf-top-loader.active {
+  opacity: 1;
+  width: 78%;
+}
+#pf-top-loader.done {
+  width: 100%;
+  opacity: 0;
+}
+@keyframes pfGradientFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* Smooth fade-in + slide-up for page loads & dashboard tab switches */
+@keyframes pfFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main, .pf-tab-pane:not(.d-none), .pf-hero .container, .pf-card {
+  animation: pfFadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Shimmer skeleton placeholder for loading tables & cards */
+@keyframes pfShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.pf-skeleton {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: pfShimmer 1.3s ease-in-out infinite;
+}
+
+/* Toast slide-in / fade-out */
+@keyframes pfToastIn {
+  from { opacity: 0; transform: translateX(24px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+.pf-toast-item {
+  animation: pfToastIn 0.22s ease-out both;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.pf-toast-item.hide {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+/* Pulsing live dot indicator */
+@keyframes pfPulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.45; }
+}
+.pf-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #22c55e;
+  margin-right: 6px;
+  animation: pfPulseDot 1.6s ease-in-out infinite;
+}
+
+/* Respect user reduced-motion accessibility preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
