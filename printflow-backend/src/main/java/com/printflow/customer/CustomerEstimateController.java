@@ -72,8 +72,10 @@ public class CustomerEstimateController {
         jSettings.setCopies(selection.copies());
         jSettings.setOrientation(selection.orientation().trim().toUpperCase());
         jSettings.setDuplexMode(selection.duplexMode().trim().toUpperCase());
-        jSettings.setPageRangeMode(selection.pageRangeMode().trim().toUpperCase());
-        jSettings.setCustomPageRange(selection.customPageRange());
+        String rangeMode = (selection.pageRangeMode() == null || selection.pageRangeMode().isBlank())
+                ? "ALL" : selection.pageRangeMode().trim().toUpperCase();
+        jSettings.setPageRangeMode(rangeMode);
+        jSettings.setCustomPageRange("CUSTOM".equals(rangeMode) ? selection.customPageRange() : null);
         jSettings.setPagesPerSheet(Math.max(1, selection.pagesPerSheet()));
         jSettings.setPrintQuality(selection.printQuality().trim().toUpperCase());
         jSettings.setCollation(selection.collation());

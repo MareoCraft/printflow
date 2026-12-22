@@ -170,15 +170,20 @@ public class PricingService {
                         && r.getDuplexMode().equalsIgnoreCase(duplex)
                         && r.getPrintQuality().equalsIgnoreCase(quality))
                 .findFirst()
-                // 2. Fallback match on color + paper + duplex (NORMAL quality)
+                // 2. Fallback match on color + paper + duplex (any quality)
                 .or(() -> rules.stream()
                         .filter(r -> r.getColorMode().equalsIgnoreCase(color)
                                 && r.getPaperSize().equalsIgnoreCase(paper)
                                 && r.getDuplexMode().equalsIgnoreCase(duplex))
                         .findFirst())
+                // 3. Fallback match on color + paper (any duplex/quality)
+                .or(() -> rules.stream()
+                        .filter(r -> r.getColorMode().equalsIgnoreCase(color)
+                                && r.getPaperSize().equalsIgnoreCase(paper))
+                        .findFirst())
                 .orElseThrow(() -> new IllegalArgumentException(
-                        String.format("No active pricing rule configured for %s / %s / %s / %s",
-                                color, paper, duplex, quality)));
+                        String.format("No active pricing rule configured for %s / %s. Please ask the shop admin to add a pricing rule in Shop Admin → Pricing Rules.",
+                                color, paper)));
     }
 
     private void requireAllowed(String value, String csv, String label) {

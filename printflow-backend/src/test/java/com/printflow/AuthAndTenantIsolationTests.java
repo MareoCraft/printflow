@@ -78,7 +78,7 @@ class AuthAndTenantIsolationTests {
         assertThat(settingsRepository.findByShopId(shopAId)).isPresent();
         assertThat(printSettingsRepository.findByShopId(shopAId)).isPresent();
         assertThat(paymentConfigRepository.findByShopId(shopAId)).isPresent();
-        assertThat(priceRuleRepository.findByShopId(shopAId)).hasSize(4);
+        assertThat(priceRuleRepository.findByShopId(shopAId)).hasSize(12);
 
         // 2. Duplicate email must fail with 409
         String dupBody = objectMapper.writeValueAsString(Map.of(

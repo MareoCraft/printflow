@@ -168,6 +168,7 @@
         // Render directly from upload response — zero extra GET round-trip!
         renderFiles([...uploadedFilesCache, ...(Array.isArray(added) ? added : [])]);
         PrintFlowApi.toast("Files uploaded & validated!");
+        calculatePriceNow();
       } catch (err) {
         PrintFlowApi.toast(err.message, "danger");
       } finally {
@@ -186,28 +187,73 @@
     async function removeFile(id) {
       await PrintFlowApi.request(`/api/v1/public/sessions/${sessionToken}/files/${id}`, { method: "DELETE" });
       renderFiles(uploadedFilesCache.filter(f => f.id !== id));
+      if (uploadedFilesCache.length > 0) calculatePriceNow();
+      else markPriceStale("Upload a document and click Calculate Price.");
     }
-    document.getElementById("optForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); const f = e.target;
+    function markPriceStale(msg) {
+      document.getElementById("submitJobBtn").disabled = true;
+      document.getElementById("priceBox").innerHTML = `<span class="text-muted">${PrintFlowApi.esc(msg || 'Options changed — click Calculate Price to update total.')}</span>`;
+    }
+    const optForm = document.getElementById("optForm");
+    optForm.customPageRange.addEventListener("input", () => {
+      if (optForm.customPageRange.value.trim().length > 0) {
+        optForm.pageRangeMode.value = "CUSTOM";
+      } else {
+        optForm.pageRangeMode.value = "ALL";
+      }
+      markPriceStale();
+    });
+    optForm.addEventListener("change", (e) => {
+      if (e.target.name === "pageRangeMode" && e.target.value === "ALL") {
+        optForm.customPageRange.value = "";
+      }
+      markPriceStale();
+    });
+    async function calculatePriceNow() {
+      const f = optForm;
+      const box = document.getElementById("priceBox");
+      if (!sessionToken) {
+        box.innerHTML = `<div class="alert alert-warning py-2 px-3 small mb-0">Session not ready yet. Please refresh the page.</div>`;
+        return;
+      }
+      if (!uploadedFilesCache.length) {
+        box.innerHTML = `<div class="alert alert-warning py-2 px-3 small mb-0">Please upload at least 1 PDF or image first.</div>`;
+        document.getElementById("submitJobBtn").disabled = true;
+        return;
+      }
+      const rangeMode = f.customPageRange.value.trim().length > 0 ? "CUSTOM" : f.pageRangeMode.value;
+      f.pageRangeMode.value = rangeMode;
       try {
         const b = await PrintFlowApi.request(`/api/v1/public/sessions/${sessionToken}/estimate`, {
           method: "POST",
           body: JSON.stringify({
-            colorMode: f.colorMode.value, paperSize: f.paperSize.value, copies: Number(f.copies.value),
-            orientation: f.orientation.value, duplexMode: f.duplexMode.value, pageRangeMode: f.pageRangeMode.value,
-            customPageRange: f.customPageRange.value || null, pagesPerSheet: Number(f.pagesPerSheet.value),
+            colorMode: f.colorMode.value, paperSize: f.paperSize.value, copies: Math.max(1, Number(f.copies.value || 1)),
+            orientation: f.orientation.value, duplexMode: f.duplexMode.value, pageRangeMode: rangeMode,
+            customPageRange: rangeMode === "CUSTOM" ? f.customPageRange.value.trim() : null,
+            pagesPerSheet: Number(f.pagesPerSheet.value || 1),
             printQuality: f.printQuality.value, collation: true
           })
         });
-        document.getElementById("priceBox").innerHTML = `
+        box.innerHTML = `
           <div class="d-flex justify-content-between mb-1"><span>Selected pages</span><strong>${b.selectedPages} / ${b.totalDocumentPages}</strong></div>
           <div class="d-flex justify-content-between mb-1"><span>Sheets/copy (${b.pagesPerSheet}-up)</span><strong>${b.sheetsPerCopy}</strong></div>
+          <div class="d-flex justify-content-between mb-1"><span>Copies</span><strong>${b.copies}</strong></div>
           <div class="d-flex justify-content-between mb-1"><span>Total billable sheets</span><strong>${b.totalBillableSheets}</strong></div>
-          <div class="d-flex justify-content-between mb-1"><span>Rule</span><span>${PrintFlowApi.esc(b.appliedRuleName)}</span></div>
+          <div class="d-flex justify-content-between mb-1"><span>Rate</span><span>${b.currency} ${Number(b.pricePerPage).toFixed(2)} / sheet</span></div>
+          ${Number(b.additionalCharge) > 0 ? `<div class="d-flex justify-content-between mb-1"><span>Additional charge</span><span>${b.currency} ${Number(b.additionalCharge).toFixed(2)}</span></div>` : ""}
+          <div class="d-flex justify-content-between mb-1"><span>Rule</span><span class="text-end">${PrintFlowApi.esc(b.appliedRuleName)}</span></div>
           <hr class="my-2">
           <div class="d-flex justify-content-between fs-5 fw-bold text-dark"><span>Total</span><span>${b.currency} ${Number(b.totalAmount).toFixed(2)}</span></div>`;
         document.getElementById("submitJobBtn").disabled = false;
-      } catch (err) { PrintFlowApi.toast(err.message, "danger"); }
+      } catch (err) {
+        document.getElementById("submitJobBtn").disabled = true;
+        box.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">${PrintFlowApi.esc(err.message)}</div>`;
+        PrintFlowApi.toast(err.message, "danger");
+      }
+    }
+    optForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await calculatePriceNow();
     });
     async function submitJob() {
       try {

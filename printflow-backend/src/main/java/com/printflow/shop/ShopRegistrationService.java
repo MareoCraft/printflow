@@ -162,6 +162,14 @@ public class ShopRegistrationService {
         createDefaultPriceRule(shop.getId(), "A4 B&W Double-Sided", "BW", "A4", "DOUBLE_SIDED", "NORMAL", "1.50");
         createDefaultPriceRule(shop.getId(), "A4 Color Single-Sided", "COLOR", "A4", "SINGLE_SIDED", "NORMAL", "10.00");
         createDefaultPriceRule(shop.getId(), "A4 Color Double-Sided", "COLOR", "A4", "DOUBLE_SIDED", "NORMAL", "8.00");
+        createDefaultPriceRule(shop.getId(), "A3 B&W Single-Sided", "BW", "A3", "SINGLE_SIDED", "NORMAL", "4.00");
+        createDefaultPriceRule(shop.getId(), "A3 Color Single-Sided", "COLOR", "A3", "SINGLE_SIDED", "NORMAL", "20.00");
+        createDefaultPriceRule(shop.getId(), "A5 B&W Single-Sided", "BW", "A5", "SINGLE_SIDED", "NORMAL", "1.50");
+        createDefaultPriceRule(shop.getId(), "A5 Color Single-Sided", "COLOR", "A5", "SINGLE_SIDED", "NORMAL", "7.00");
+        createDefaultPriceRule(shop.getId(), "Letter B&W Single-Sided", "BW", "LETTER", "SINGLE_SIDED", "NORMAL", "2.00");
+        createDefaultPriceRule(shop.getId(), "Letter Color Single-Sided", "COLOR", "LETTER", "SINGLE_SIDED", "NORMAL", "10.00");
+        createDefaultPriceRule(shop.getId(), "Legal B&W Single-Sided", "BW", "LEGAL", "SINGLE_SIDED", "NORMAL", "3.00");
+        createDefaultPriceRule(shop.getId(), "Legal Color Single-Sided", "COLOR", "LEGAL", "SINGLE_SIDED", "NORMAL", "12.00");
 
         // 9. Audit log
         auditService.record(shop.getId(), "SHOP_USER", owner.getId(), "SHOP_REGISTERED",
