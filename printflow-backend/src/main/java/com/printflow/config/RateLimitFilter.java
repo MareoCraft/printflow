@@ -36,7 +36,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-        String key = request.getRemoteAddr() + ":" + bucketFor(request.getRequestURI());
+        String key = resolveClientIp(request) + ":" + bucketFor(request.getRequestURI());
         long minute = Instant.now().getEpochSecond() / 60;
         WindowCounter counter = counters.compute(key, (k, existing) -> {
             if (existing == null || existing.minute != minute) {
@@ -51,6 +51,15 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
         filterChain.doFilter(request, response);
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            int comma = forwarded.indexOf(',');
+            return (comma > 0 ? forwarded.substring(0, comma) : forwarded).trim();
+        }
+        return request.getRemoteAddr();
     }
 
     private boolean isRateLimitedPath(String uri) {

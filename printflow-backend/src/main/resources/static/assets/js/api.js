@@ -70,9 +70,9 @@ const PrintFlowApi = {
     }
   },
   _markButtonBusy(btn) {
-    if (!btn || btn.classList.contains("pf-btn-busy") || btn.hasAttribute("data-no-loader")) return;
+    if (!btn || btn.disabled || btn.classList.contains("pf-btn-busy") || btn.hasAttribute("data-no-loader")) return;
     btn.classList.add("pf-btn-busy");
-    btn.dataset.pfWasDisabled = btn.disabled ? "1" : "0";
+    btn.dataset.pfWasDisabled = "0";
     btn.disabled = true;
   },
   _releaseBusyButtons() {
@@ -81,6 +81,17 @@ const PrintFlowApi = {
       if (btn.dataset.pfWasDisabled !== "1") btn.disabled = false;
       delete btn.dataset.pfWasDisabled;
     });
+  },
+  _handleUnauthorized(path) {
+    const p = String(path || "");
+    if (p.includes("/api/v1/auth/login") || p.includes("/api/v1/auth/platform/login") || p.startsWith("/api/v1/public/")) {
+      return;
+    }
+    localStorage.removeItem("pf_token");
+    localStorage.removeItem("pf_user");
+    if (!window.location.pathname.startsWith("/public/login.html")) {
+      window.location.href = "/public/login.html?reason=session_expired";
+    }
   },
   getToken() {
     return localStorage.getItem("pf_token");
@@ -116,6 +127,9 @@ const PrintFlowApi = {
       const contentType = resp.headers.get("content-type") || "";
       const payload = contentType.includes("application/json") ? await resp.json() : null;
       if (!resp.ok) {
+        if (resp.status === 401) {
+          this._handleUnauthorized(path);
+        }
         const msg = (payload && payload.message) ? payload.message : `Request failed (HTTP ${resp.status})`;
         throw new Error(msg);
       }
@@ -143,6 +157,9 @@ const PrintFlowApi = {
         if (xhr.status >= 200 && xhr.status < 300) {
           resolve(payload ? payload.data : null);
         } else {
+          if (xhr.status === 401) {
+            this._handleUnauthorized(path);
+          }
           reject(new Error((payload && payload.message) || `Upload failed (HTTP ${xhr.status})`));
         }
       };
@@ -212,6 +229,7 @@ const PrintFlowApi = {
 
 // Trigger smooth printer loading animation on internal page navigations
 document.addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   const link = e.target.closest("a[href]");
   if (link && link.target !== "_blank" && !link.hasAttribute("download")) {
     const href = link.getAttribute("href") || "";
@@ -221,9 +239,13 @@ document.addEventListener("click", (e) => {
       return;
     }
   }
-  // Automatic button spinner for every action button click (no flicker — released automatically when API completes)
+  // IMPORTANT: Never disable submit buttons during 'click' — disabling a submit button in its
+  // click handler cancels the browser's form 'submit' event! Submit buttons are handled below.
   const btn = e.target.closest("button");
-  if (btn && btn.type !== "button" || (btn && btn.onclick && !btn.classList.contains("pf-nav-link") && !btn.classList.contains("navbar-toggler"))) {
+  if (!btn) return;
+  const isSubmit = btn.type === "submit" || (btn.form && (!btn.hasAttribute("type") || btn.getAttribute("type").toLowerCase() === "submit"));
+  if (isSubmit) return;
+  if (btn.onclick && !btn.classList.contains("pf-nav-link") && !btn.classList.contains("navbar-toggler")) {
     PrintFlowApi._markButtonBusy(btn);
     setTimeout(() => {
       if (PrintFlowApi._activeRequests === 0) PrintFlowApi._releaseBusyButtons();
@@ -231,11 +253,16 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Automatic busy state on every form submit (Login, Register, Save Settings, Add Rule, etc.)
+// Automatic busy state on every form submit (runs in bubble phase after form listeners start requests)
 document.addEventListener("submit", (e) => {
-  const submitBtn = e.target.querySelector("button[type='submit'], button:not([type])");
-  if (submitBtn) PrintFlowApi._markButtonBusy(submitBtn);
-}, true);
+  const submitBtn = e.submitter || e.target.querySelector("button[type='submit'], button:not([type])");
+  if (submitBtn) {
+    PrintFlowApi._markButtonBusy(submitBtn);
+    setTimeout(() => {
+      if (PrintFlowApi._activeRequests === 0) PrintFlowApi._releaseBusyButtons();
+    }, 600);
+  }
+});
 
 // Hide printer overlay when returning via browser Back/Forward cache
 window.addEventListener("pageshow", () => {
