@@ -1,4 +1,4 @@
-const CACHE_NAME = "printflow-static-v5";
+const CACHE_NAME = "printflow-static-v6";
 const STATIC_ASSETS = [
   "/manifest.json",
   "/assets/css/printflow.css?v=4",
