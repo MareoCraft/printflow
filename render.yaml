@@ -27,9 +27,5 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
-      - key: PRINTFLOW_SUPER_ADMIN_EMAIL
-        sync: false
-      - key: PRINTFLOW_SUPER_ADMIN_PASSWORD
-        sync: false
       - key: PRINTFLOW_FRONTEND_BASE_URL
         sync: false
