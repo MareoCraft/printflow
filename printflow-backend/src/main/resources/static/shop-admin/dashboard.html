@@ -10,13 +10,12 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="/assets/css/printflow.css?v=3" rel="stylesheet">
+  <link href="/assets/css/printflow.css?v=4" rel="stylesheet">
 </head>
 <body>
   <div class="pf-app-shell">
     <div class="pf-sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
 
-    <!-- Stylish Responsive Sidebar -->
     <aside class="pf-sidebar" id="sidebar">
       <div class="pf-sidebar-header d-flex align-items-center justify-content-between">
         <a href="/" class="text-white text-decoration-none d-flex align-items-center gap-2 fw-bold">
@@ -32,19 +31,11 @@
       </div>
 
       <nav class="pf-sidebar-nav">
-        <div class="pf-sidebar-section">Operations</div>
+        <div class="pf-sidebar-section">Shop</div>
         <button class="pf-nav-link active" data-tab="tabJobs"><i class="bi bi-inbox-fill"></i><span>Print Jobs</span></button>
         <button class="pf-nav-link" data-tab="tabPrinters"><i class="bi bi-printer"></i><span>Printers & Agents</span></button>
         <button class="pf-nav-link" data-tab="tabQr"><i class="bi bi-qr-code"></i><span>Customer QR</span></button>
-
-        <div class="pf-sidebar-section">Configuration</div>
-        <button class="pf-nav-link" data-tab="tabPricing"><i class="bi bi-tags"></i><span>Pricing Rules</span></button>
-        <button class="pf-nav-link" data-tab="tabPayment"><i class="bi bi-credit-card"></i><span>Payments</span></button>
         <button class="pf-nav-link" data-tab="tabSettings"><i class="bi bi-sliders"></i><span>Settings</span></button>
-
-        <div class="pf-sidebar-section">Team & Security</div>
-        <button class="pf-nav-link" data-tab="tabStaff"><i class="bi bi-people"></i><span>Staff</span></button>
-        <button class="pf-nav-link" data-tab="tabAudit"><i class="bi bi-shield-check"></i><span>Audit Logs</span></button>
       </nav>
 
       <div class="pf-sidebar-footer">
@@ -64,7 +55,6 @@
       </div>
     </aside>
 
-    <!-- Main Area -->
     <div class="pf-main">
       <header class="pf-topbar d-flex align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-2">
@@ -115,11 +105,11 @@
           </div>
         </div>
 
-        <!-- Tab Panels -->
+        <!-- Print Jobs -->
         <section class="pf-tab-pane" id="tabJobs">
           <div class="pf-card p-3 p-md-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <h6 class="fw-bold mb-0"><i class="bi bi-inbox me-2 text-primary"></i>Incoming & Historical Print Jobs</h6>
+              <h6 class="fw-bold mb-0"><i class="bi bi-inbox me-2 text-primary"></i>Print Jobs</h6>
               <button class="btn btn-sm btn-outline-primary" onclick="loadJobsAndSummary()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
             </div>
             <div class="table-responsive">
@@ -131,6 +121,7 @@
           </div>
         </section>
 
+        <!-- Printers & Agents -->
         <section class="pf-tab-pane d-none" id="tabPrinters">
           <div class="row g-3">
             <div class="col-xl-7">
@@ -157,9 +148,9 @@
                 <div id="agentKeyAlert" class="alert alert-warning small d-none"></div>
                 <div class="alert alert-info py-2 px-3 small mb-3">
                   <i class="bi bi-info-circle me-1"></i>
-                  <strong>How to detect USB/Wi-Fi printers (No Java required!):</strong>
+                  <strong>Windows Print Agent (No Java required):</strong>
                   Download <a href="/api/v1/public/agent/download/run-agent.bat" download="run-agent.bat" class="fw-semibold text-decoration-underline"><i class="bi bi-download me-1"></i>run-agent.bat</a>
-                  and double-click it on any Windows 10/11 PC connected to your printer — no Java installation needed!
+                  and double-click it on the PC connected to your printer.
                 </div>
                 <ul class="list-group list-group-flush" id="agentsList"></ul>
               </div>
@@ -167,6 +158,7 @@
           </div>
         </section>
 
+        <!-- Customer QR -->
         <section class="pf-tab-pane d-none" id="tabQr">
           <div class="pf-card p-4 p-md-5 text-center">
             <h5 class="fw-bold mb-2">Customer Upload QR Code</h5>
@@ -177,18 +169,17 @@
           </div>
         </section>
 
-        <section class="pf-tab-pane d-none" id="tabPricing">
-          <div class="pf-card p-3 p-md-4 mb-3">
-            <h6 class="fw-bold mb-3"><i class="bi bi-tags me-2 text-primary"></i>Active Pricing Rules</h6>
-            <div class="table-responsive">
+        <!-- Settings: ONLY Price Rules and Payment (one after another) -->
+        <section class="pf-tab-pane d-none" id="tabSettings">
+          <div class="pf-card p-3 p-md-4 mb-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-tags me-2 text-primary"></i>Price Rules</h6>
+            <div class="table-responsive mb-4">
               <table class="table table-hover align-middle mb-0">
                 <thead><tr><th>Rule Name</th><th>Color</th><th>Paper</th><th>Duplex</th><th>Quality</th><th>Per Sheet</th><th>Extra</th><th></th></tr></thead>
                 <tbody id="pricingBody"></tbody>
               </table>
             </div>
-          </div>
-          <div class="pf-card p-3 p-md-4">
-            <h6 class="fw-bold mb-3">Add Pricing Rule</h6>
+            <h6 class="fw-semibold small text-muted text-uppercase mb-2">Add Pricing Rule</h6>
             <form id="priceForm" class="row g-2">
               <div class="col-md-3"><input name="ruleName" class="form-control form-control-sm" placeholder="Rule Name" required></div>
               <div class="col-6 col-md-2"><select name="colorMode" class="form-select form-select-sm"><option>BW</option><option>COLOR</option></select></div>
@@ -200,11 +191,9 @@
               <div class="col-12 col-md-1"><button class="btn btn-sm btn-primary w-100" type="submit">Add</button></div>
             </form>
           </div>
-        </section>
 
-        <section class="pf-tab-pane d-none" id="tabPayment">
-          <div class="pf-card p-4">
-            <h6 class="fw-bold mb-3"><i class="bi bi-credit-card me-2 text-primary"></i>Payment Configuration</h6>
+          <div class="pf-card p-3 p-md-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-credit-card me-2 text-primary"></i>Payment</h6>
             <form id="paymentForm" class="row g-3">
               <div class="col-md-4">
                 <label class="form-label small fw-semibold">Payment Mode</label>
@@ -225,65 +214,12 @@
             </form>
           </div>
         </section>
-
-        <section class="pf-tab-pane d-none" id="tabSettings">
-          <div class="pf-card p-4">
-            <h6 class="fw-bold mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Queue, Automation & Security Settings</h6>
-            <form id="settingsForm" class="row g-3">
-              <div class="col-sm-4"><div class="form-check form-switch"><input type="checkbox" name="autoPrintEnabled" class="form-check-input" id="chkAuto"><label class="form-check-label small fw-semibold" for="chkAuto">Automatic Printing ON</label></div></div>
-              <div class="col-sm-4"><div class="form-check form-switch"><input type="checkbox" name="manualApprovalRequired" class="form-check-input" id="chkManual"><label class="form-check-label small fw-semibold" for="chkManual">Require Manual Approval</label></div></div>
-              <div class="col-sm-4"><div class="form-check form-switch"><input type="checkbox" name="queuePaused" class="form-check-input" id="chkPause"><label class="form-check-label small fw-semibold" for="chkPause">Pause Print Queue</label></div></div>
-              <div class="col-6 col-md-3"><label class="form-label small">Max Retries</label><input name="maxRetryAttempts" type="number" class="form-control form-control-sm"></div>
-              <div class="col-6 col-md-3"><label class="form-label small">File Retention (hrs)</label><input name="fileRetentionHours" type="number" class="form-control form-control-sm"></div>
-              <div class="col-6 col-md-3"><label class="form-label small">Session TTL (mins)</label><input name="customerSessionTtlMinutes" type="number" class="form-control form-control-sm"></div>
-              <div class="col-6 col-md-3"><label class="form-label small">Max Upload (MB)</label><input name="maxUploadMb" type="number" class="form-control form-control-sm"></div>
-              <div class="col-md-6"><label class="form-label small">Allowed Formats (CSV)</label><input name="allowedFormats" class="form-control form-control-sm"></div>
-              <div class="col-md-6"><label class="form-label small">Brand Tagline</label><input name="brandTagline" class="form-control form-control-sm"></div>
-              <div class="col-12"><button class="btn btn-primary btn-sm px-4" type="submit">Save Settings</button></div>
-            </form>
-          </div>
-        </section>
-
-        <section class="pf-tab-pane d-none" id="tabStaff">
-          <div class="pf-card p-3 p-md-4 mb-3">
-            <h6 class="fw-bold mb-3"><i class="bi bi-people me-2 text-primary"></i>Shop Users & Staff</h6>
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
-                <tbody id="staffBody"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="pf-card p-3 p-md-4">
-            <h6 class="fw-bold mb-3">Add Staff Member</h6>
-            <form id="staffForm" class="row g-2">
-              <div class="col-md-3"><input name="fullName" class="form-control form-control-sm" placeholder="Full Name" required></div>
-              <div class="col-md-3"><input name="email" type="email" class="form-control form-control-sm" placeholder="Email" required></div>
-              <div class="col-md-2"><input name="mobile" class="form-control form-control-sm" placeholder="Mobile"></div>
-              <div class="col-md-2"><input name="password" type="password" class="form-control form-control-sm" placeholder="Password (8+)" minlength="8" required></div>
-              <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">Add Staff</button></div>
-            </form>
-          </div>
-        </section>
-
-        <section class="pf-tab-pane d-none" id="tabAudit">
-          <div class="pf-card p-3 p-md-4">
-            <h6 class="fw-bold mb-3"><i class="bi bi-shield-check me-2 text-primary"></i>Shop Audit Logs</h6>
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th></tr></thead>
-                <tbody id="auditBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
       </main>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/assets/js/api.js?v=3"></script>
-  <script src="/assets/js/pwa.js?v=3"></script>
+  <script src="/assets/js/api.js?v=4"></script>
+  <script src="/assets/js/pwa.js?v=4"></script>
   <script>
     const user = PrintFlowApi.getUser();
     if (!user || !PrintFlowApi.getToken()) window.location.href = "/public/login.html";
@@ -291,29 +227,26 @@
     document.getElementById("ownerRole").textContent = user.roleCode || "";
     document.getElementById("userAvatar").textContent = (user.fullName || "O").charAt(0).toUpperCase();
 
+    let activeTab = "tabJobs";
+    const loadedTabs = new Set(["tabJobs"]);
+    let cachedPayCfg = null;
+
     function toggleSidebar(show) {
       document.getElementById("sidebar").classList.toggle("show", show);
       document.getElementById("sidebarBackdrop").classList.toggle("show", show);
     }
 
     function refreshActiveTab() {
-      const active = document.querySelector(".pf-nav-link[data-tab].active");
-      const target = active ? active.getAttribute("data-tab") : "tabJobs";
-      loadTabIfNeeded(target, true).catch(err => PrintFlowApi.toast(err.message, "danger"));
+      loadTabIfNeeded(activeTab, true).catch(err => PrintFlowApi.toast(err.message, "danger"));
     }
 
-    const loadedTabs = new Set(["tabJobs"]);
     async function loadTabIfNeeded(target, force = false) {
       if (!force && loadedTabs.has(target)) return;
       loadedTabs.add(target);
       if (target === "tabJobs") await loadJobsAndSummary();
       else if (target === "tabPrinters") await Promise.all([loadPrinters(), loadAgents()]);
       else if (target === "tabQr") await loadQr();
-      else if (target === "tabPricing") await loadPricing();
-      else if (target === "tabPayment") await loadPaymentConfig();
-      else if (target === "tabSettings") await loadSettings();
-      else if (target === "tabStaff") await loadStaff();
-      else if (target === "tabAudit") await loadAudit();
+      else if (target === "tabSettings") await Promise.all([loadPricing(), loadPaymentConfig()]);
     }
 
     document.querySelectorAll(".pf-nav-link[data-tab]").forEach((btn) => {
@@ -321,6 +254,7 @@
         document.querySelectorAll(".pf-nav-link[data-tab]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.getAttribute("data-tab");
+        activeTab = target;
         document.querySelectorAll(".pf-tab-pane").forEach(p => p.classList.toggle("d-none", p.id !== target));
         document.getElementById("pageTitle").textContent = btn.querySelector("span").textContent;
         toggleSidebar(false);
@@ -328,11 +262,8 @@
       });
     });
 
-    let cachedSettings = null, cachedPayCfg = null;
-
     async function loadAll() {
       try {
-        // Fast initial paint: fetch only shop header + active jobs & KPIs (3 requests instead of 11!)
         const [shop] = await Promise.all([
           PrintFlowApi.request("/api/v1/shops/me"),
           loadJobsAndSummary()
@@ -344,15 +275,20 @@
       }
     }
 
-    async function loadJobsAndSummary() {
-      const [summary, jobs] = await Promise.all([
-        PrintFlowApi.request("/api/v1/shops/me/reports/summary"),
-        PrintFlowApi.request("/api/v1/shops/me/jobs")
-      ]);
+    function updateKpis(summary) {
       document.getElementById("kpiTotal").textContent = summary.totalJobs;
       document.getElementById("kpiPending").textContent = summary.pendingApprovalJobs;
       document.getElementById("kpiCompleted").textContent = summary.completedJobs;
       document.getElementById("kpiRevenue").textContent = Number(summary.totalRevenue || 0).toFixed(2);
+    }
+
+    async function loadJobsAndSummary(opts = {}) {
+      const reqOpts = opts.silent ? { silent: true } : {};
+      const [summary, jobs] = await Promise.all([
+        PrintFlowApi.request("/api/v1/shops/me/reports/summary", reqOpts),
+        PrintFlowApi.request("/api/v1/shops/me/jobs", reqOpts)
+      ]);
+      updateKpis(summary);
       const tbody = document.getElementById("jobsTableBody");
       tbody.innerHTML = jobs.length ? jobs.map(j => `
         <tr>
@@ -366,7 +302,7 @@
             ${j.status === "PENDING_APPROVAL" ? `<button class="btn btn-sm btn-primary" onclick="jobAction(${j.id},'approve')">Approve</button><button class="btn btn-sm btn-outline-danger" onclick="jobAction(${j.id},'reject')">Reject</button>` : ""}
             ${(j.status === "QUEUED" || j.status === "PENDING_APPROVAL") ? `<button class="btn btn-sm btn-outline-secondary" onclick="jobAction(${j.id},'cancel')">Cancel</button>` : ""}
           </td>
-        </tr>`).join("") : '<tr><td colspan="6" class="text-muted text-center py-4">No print jobs yet. Share your Customer QR code to start receiving orders!</td></tr>';
+        </tr>`).join("") : '<tr><td colspan="6" class="text-muted text-center py-4">No print jobs yet. Share your Customer QR code to start receiving orders.</td></tr>';
     }
 
     async function jobAction(jobId, action) {
@@ -437,30 +373,6 @@
       f.upiQrEnabled.checked = cfg.upiQrEnabled;
       f.requirePaymentBeforePrint.checked = cfg.requirePaymentBeforePrint;
     }
-    async function loadSettings() {
-      const s = await PrintFlowApi.request("/api/v1/shops/me/settings");
-      cachedSettings = s;
-      const f = document.getElementById("settingsForm");
-      f.autoPrintEnabled.checked = s.autoPrintEnabled;
-      f.manualApprovalRequired.checked = s.manualApprovalRequired;
-      f.queuePaused.checked = s.queuePaused;
-      f.maxRetryAttempts.value = s.maxRetryAttempts;
-      f.fileRetentionHours.value = s.fileRetentionHours;
-      f.customerSessionTtlMinutes.value = s.customerSessionTtlMinutes;
-      f.maxUploadMb.value = s.maxUploadMb;
-      f.allowedFormats.value = s.allowedFormats;
-      f.brandTagline.value = s.brandTagline || "";
-    }
-    async function loadStaff() {
-      const staff = await PrintFlowApi.request("/api/v1/shops/me/staff");
-      document.getElementById("staffBody").innerHTML = staff.map(u => `<tr><td class="fw-semibold">${PrintFlowApi.esc(u.fullName)}</td><td>${PrintFlowApi.esc(u.email)}</td><td>${PrintFlowApi.esc(u.roleCode)}</td><td>${PrintFlowApi.statusBadge(u.active ? "ACTIVE" : "OFFLINE")}</td></tr>`).join("");
-    }
-    async function loadAudit() {
-      const page = await PrintFlowApi.request("/api/v1/shops/me/audit-logs?size=30");
-      document.getElementById("auditBody").innerHTML = (page.content || []).map(l => `
-        <tr><td class="small text-muted">${PrintFlowApi.esc(l.createdAt)}</td><td>${PrintFlowApi.esc(l.actorType)}</td><td><code>${PrintFlowApi.esc(l.action)}</code></td><td>${PrintFlowApi.esc(l.resourceType)} #${PrintFlowApi.esc(l.resourceId || "")}</td></tr>`).join("")
-        || '<tr><td colspan="4" class="text-muted text-center py-3">No audit entries yet.</td></tr>';
-    }
 
     document.getElementById("agentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -493,34 +405,18 @@
       });
       PrintFlowApi.toast("Payment settings saved");
     });
-    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); const f = e.target;
-      await PrintFlowApi.request("/api/v1/shops/me/settings", {
-        method: "PUT",
-        body: JSON.stringify({
-          primaryColor: cachedSettings?.primaryColor || "#2563eb", brandTagline: f.brandTagline.value,
-          autoPrintEnabled: f.autoPrintEnabled.checked, manualApprovalRequired: f.manualApprovalRequired.checked,
-          queuePaused: f.queuePaused.checked, maxRetryAttempts: Number(f.maxRetryAttempts.value),
-          jobExpirationMinutes: cachedSettings?.jobExpirationMinutes || 120,
-          failedJobPolicy: cachedSettings?.failedJobPolicy || "HOLD_FOR_REVIEW",
-          fileRetentionHours: Number(f.fileRetentionHours.value),
-          customerSessionTtlMinutes: Number(f.customerSessionTtlMinutes.value),
-          maxUploadMb: Number(f.maxUploadMb.value), allowedFormats: f.allowedFormats.value
-        })
-      });
-      PrintFlowApi.toast("Settings saved");
-    });
-    document.getElementById("staffForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target).entries()); data.roleCode = "SHOP_STAFF";
-      await PrintFlowApi.request("/api/v1/shops/me/staff", { method: "POST", body: JSON.stringify(data) });
-      e.target.reset(); PrintFlowApi.toast("Staff member added"); loadStaff();
-    });
 
     loadAll();
-    // Pause background polling when tab is hidden to reduce lag & server load
+    // Silent background refresh every 20s only when tab is visible (no loader overlay or spinner flicker)
     setInterval(() => {
-      if (!document.hidden) loadJobsAndSummary().catch(() => {});
+      if (document.hidden) return;
+      if (activeTab === "tabJobs") {
+        loadJobsAndSummary({ silent: true }).catch(() => {});
+      } else {
+        PrintFlowApi.request("/api/v1/shops/me/reports/summary", { silent: true })
+          .then(updateKpis)
+          .catch(() => {});
+      }
     }, 20000);
   </script>
 </body>

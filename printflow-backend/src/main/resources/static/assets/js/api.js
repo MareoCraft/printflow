@@ -113,17 +113,20 @@ const PrintFlowApi = {
     window.location.href = "/public/login.html";
   },
   async request(path, options = {}) {
-    this._startLoad();
+    const silent = Boolean(options.silent);
+    const fetchOpts = { ...options };
+    delete fetchOpts.silent;
+    if (!silent) this._startLoad();
     try {
-      const headers = Object.assign({}, options.headers || {});
+      const headers = Object.assign({}, fetchOpts.headers || {});
       const token = this.getToken();
       if (token && !headers["Authorization"]) {
         headers["Authorization"] = "Bearer " + token;
       }
-      if (options.body && !(options.body instanceof FormData) && !headers["Content-Type"]) {
+      if (fetchOpts.body && !(fetchOpts.body instanceof FormData) && !headers["Content-Type"]) {
         headers["Content-Type"] = "application/json";
       }
-      const resp = await fetch(path, { ...options, headers });
+      const resp = await fetch(path, { ...fetchOpts, headers });
       const contentType = resp.headers.get("content-type") || "";
       const payload = contentType.includes("application/json") ? await resp.json() : null;
       if (!resp.ok) {
@@ -135,7 +138,7 @@ const PrintFlowApi = {
       }
       return payload ? payload.data : null;
     } finally {
-      this._endLoad();
+      if (!silent) this._endLoad();
     }
   },
   uploadWithProgress(path, formData, onProgress) {
